@@ -36,7 +36,9 @@
     ".next-v1/types/**/*.ts",
     ".next-v1/dev/types/**/*.ts",
     ".next-v2/types/**/*.ts",
-    ".next-v2/dev/types/**/*.ts"
+    ".next-v2/dev/types/**/*.ts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"
