@@ -10,7 +10,7 @@ interface MiamiFilmCanvasProps {
   smoothedProgressRef: MutableRefObject<number>;
   frameCount: number;
   frameFolder: string;
-  /** Optional lightweight mobile/iOS sequence preventing WebKit Jetsam OOM crashes */
+  /** Optional mobile/iOS HD sequence preventing WebKit Jetsam OOM crashes while keeping Retina clarity */
   mobileFrameCount?: number;
   mobileFrameFolder?: string;
   reducedMotion?: boolean;
@@ -41,11 +41,11 @@ function detectMobileOrIOS(): boolean {
 }
 
 /**
- * Memory-safe Canvas2D ImageBitmap film player:
- * - Uses lightweight 768x432 sequence on mobile/iOS (~2.5MB total) & full 1920x1080 on desktop.
- * - Two-tier cache: compressed Blobs in RAM + bounded LRU window of decoded GPU ImageBitmaps
- *   (evicts & .close()s distant frames -> <30MB peak GPU RAM on iOS Safari, preventing Jetsam OOM crashes!).
- * - Critically-damped spring over native scroll for silky 60/120fps responsiveness.
+ * Retina-sharp, zero-stutter, iOS-safe Canvas2D ImageBitmap film player:
+ * - Mobile/iOS: 96-frame 1280x720 HD motion + 1920x1080 hero/rooftop stills, 2x Retina DPR,
+ *   bounded 34-bitmap GPU LRU window (~135MB peak — safe under iOS ~350-500MB Jetsam cap),
+ *   and throttled 2-slot priority decoder so scrolling stays silky 60/120fps.
+ * - Desktop: Full 120-frame 1920x1080 Retina sequence kept resident with throttled background decode.
  */
 export function MiamiFilmCanvas({
   targetProgressRef,
@@ -80,10 +80,11 @@ export function MiamiFilmCanvas({
       useMobileAssets && mobileFrameCount ? mobileFrameCount : frameCount;
     const lastFrameIdx = Math.max(0, activeCount - 1);
 
-    // Bounded GPU bitmap budget: <=20 bitmaps on mobile/iOS (<27MB GPU RAM), <=40 on desktop
-    const MAX_GPU_BITMAPS = useMobileAssets ? 20 : 40;
-    const DECODE_WINDOW_RADIUS = useMobileAssets ? 7 : 14;
-    const FETCH_CONCURRENCY = useMobileAssets ? 4 : 10;
+    // Mobile/iOS bounded to 34 GPU bitmaps (~135MB peak vs 995MB OOM crash); Desktop keeps all frames resident
+    const MAX_GPU_BITMAPS = useMobileAssets ? 34 : activeCount;
+    const DECODE_WINDOW_RADIUS = useMobileAssets ? 15 : activeCount;
+    const MAX_CONCURRENT_DECODES = useMobileAssets ? 2 : 3;
+    const FETCH_CONCURRENCY = useMobileAssets ? 6 : 10;
 
     let disposed = false;
     const blobs: (Blob | null)[] = new Array(activeCount).fill(null);
@@ -91,7 +92,9 @@ export function MiamiFilmCanvas({
     const decoding: boolean[] = new Array(activeCount).fill(false);
     const bitmaps = new Map<number, ImageBitmap | HTMLImageElement>();
     const objectUrls = new Map<number, string>();
+    const wantedToDecode = new Set<number>();
 
+    let activeDecodes = 0;
     let currentFocusIdx = reducedMotion && directMapping ? lastFrameIdx : 0;
     let dirty = true;
 
@@ -112,7 +115,6 @@ export function MiamiFilmCanvas({
 
     const evictIfNeeded = () => {
       if (bitmaps.size <= MAX_GPU_BITMAPS) return;
-      // Evict frames farthest from currentFocusIdx (always preserve frame 0 and lastFrameIdx)
       const candidates = Array.from(bitmaps.keys())
         .filter((i) => i !== 0 && i !== lastFrameIdx && i !== currentFocusIdx)
         .sort(
@@ -125,46 +127,129 @@ export function MiamiFilmCanvas({
       }
     };
 
-    const decodeFromBlob = async (idx: number) => {
-      if (disposed || bitmaps.has(idx) || decoding[idx]) return;
-      const blob = blobs[idx];
-      if (!blob) return;
-      decoding[idx] = true;
-      try {
-        if (typeof createImageBitmap === "function") {
-          const bmp = await createImageBitmap(blob);
-          if (disposed) {
-            bmp.close();
-            return;
+    // Priority-driven throttled decode pump: always decodes the frame closest to scroll focus first,
+    // capping simultaneous GPU uploads to MAX_CONCURRENT_DECODES so touch scrolling never stutters.
+    const pumpDecodes = () => {
+      if (disposed) return;
+      while (activeDecodes < MAX_CONCURRENT_DECODES && wantedToDecode.size > 0) {
+        let bestIdx = -1;
+        let bestScore = Infinity;
+
+        for (const idx of wantedToDecode) {
+          if (bitmaps.has(idx) || decoding[idx] || !blobs[idx]) {
+            wantedToDecode.delete(idx);
+            continue;
           }
-          bitmaps.set(idx, bmp);
+          // Prioritize exact focus frame, then frame 0 / lastFrame, then nearest neighbors
+          const dist = Math.abs(idx - currentFocusIdx);
+          const score =
+            idx === currentFocusIdx
+              ? -2
+              : idx === 0 || idx === lastFrameIdx
+                ? -1
+                : dist;
+          if (score < bestScore) {
+            bestScore = score;
+            bestIdx = idx;
+          }
+        }
+
+        if (bestIdx < 0) break;
+        wantedToDecode.delete(bestIdx);
+        const blob = blobs[bestIdx];
+        if (!blob) continue;
+
+        decoding[bestIdx] = true;
+        activeDecodes++;
+        const targetIdx = bestIdx;
+
+        const finishDecode = () => {
+          decoding[targetIdx] = false;
+          activeDecodes = Math.max(0, activeDecodes - 1);
+          if (!disposed) pumpDecodes();
+        };
+
+        if (typeof createImageBitmap === "function") {
+          createImageBitmap(blob)
+            .then((bmp) => {
+              if (disposed) {
+                bmp.close();
+                return;
+              }
+              bitmaps.set(targetIdx, bmp);
+              evictIfNeeded();
+              dirty = true;
+            })
+            .catch(() => {})
+            .finally(finishDecode);
         } else {
           const url = URL.createObjectURL(blob);
           const img = new Image();
           img.src = url;
-          await img.decode();
-          if (disposed) {
-            URL.revokeObjectURL(url);
-            return;
-          }
-          bitmaps.set(idx, img);
-          objectUrls.set(idx, url);
+          img
+            .decode()
+            .then(() => {
+              if (disposed) {
+                URL.revokeObjectURL(url);
+                return;
+              }
+              bitmaps.set(targetIdx, img);
+              objectUrls.set(targetIdx, url);
+              evictIfNeeded();
+              dirty = true;
+            })
+            .catch(() => {
+              URL.revokeObjectURL(url);
+            })
+            .finally(finishDecode);
         }
-        evictIfNeeded();
-        dirty = true;
-      } catch {
-        // Ignore transient decode failure
-      } finally {
-        decoding[idx] = false;
       }
     };
 
-    const fetchFrame = async (idx: number, decodeImmediately: boolean) => {
+    const queueDecode = (idx: number) => {
+      if (
+        disposed ||
+        idx < 0 ||
+        idx > lastFrameIdx ||
+        bitmaps.has(idx) ||
+        decoding[idx] ||
+        !blobs[idx]
+      ) {
+        return;
+      }
+      wantedToDecode.add(idx);
+      pumpDecodes();
+    };
+
+    const ensureDecodeWindow = (centerIdx: number) => {
+      const start = Math.max(0, centerIdx - DECODE_WINDOW_RADIUS);
+      const end = Math.min(lastFrameIdx, centerIdx + DECODE_WINDOW_RADIUS);
+      // Drop stale far-away queued decode requests on mobile when scrolling fast
+      if (useMobileAssets) {
+        for (const idx of Array.from(wantedToDecode)) {
+          if (idx !== 0 && idx !== lastFrameIdx && (idx < start || idx > end)) {
+            wantedToDecode.delete(idx);
+          }
+        }
+      }
+      for (let offset = 0; offset <= DECODE_WINDOW_RADIUS; offset++) {
+        const a = centerIdx + offset;
+        const b = centerIdx - offset;
+        if (a <= end && blobs[a] && !bitmaps.has(a) && !decoding[a]) {
+          wantedToDecode.add(a);
+        }
+        if (b >= start && b !== a && blobs[b] && !bitmaps.has(b) && !decoding[b]) {
+          wantedToDecode.add(b);
+        }
+      }
+      evictIfNeeded();
+      pumpDecodes();
+    };
+
+    const fetchFrame = async (idx: number, priorityDecode: boolean) => {
       if (disposed || idx < 0 || idx >= activeCount) return;
       if (blobs[idx]) {
-        if (decodeImmediately && !bitmaps.has(idx)) {
-          void decodeFromBlob(idx);
-        }
+        if (priorityDecode) queueDecode(idx);
         return;
       }
       if (fetching[idx]) return;
@@ -176,43 +261,34 @@ export function MiamiFilmCanvas({
         if (disposed) return;
         blobs[idx] = blob;
         const inWindow =
-          decodeImmediately ||
+          priorityDecode ||
           idx === 0 ||
           idx === lastFrameIdx ||
           Math.abs(idx - currentFocusIdx) <= DECODE_WINDOW_RADIUS;
         if (inWindow) {
-          void decodeFromBlob(idx);
+          queueDecode(idx);
         }
       } catch {
         fetching[idx] = false;
       }
     };
 
-    const ensureDecodeWindow = (centerIdx: number) => {
-      const start = Math.max(0, centerIdx - DECODE_WINDOW_RADIUS);
-      const end = Math.min(lastFrameIdx, centerIdx + DECODE_WINDOW_RADIUS);
-      // Decode center outward so nearest frame arrives first
-      for (let offset = 0; offset <= DECODE_WINDOW_RADIUS; offset++) {
-        const a = centerIdx + offset;
-        const b = centerIdx - offset;
-        if (a <= end && blobs[a] && !bitmaps.has(a) && !decoding[a]) {
-          void decodeFromBlob(a);
-        }
-        if (b >= start && b !== a && blobs[b] && !bitmaps.has(b) && !decoding[b]) {
-          void decodeFromBlob(b);
-        }
-      }
-      evictIfNeeded();
-    };
-
-    // Progressive fetch queue: start & end frames first, then stride-8 -> stride-4 -> stride-2 -> stride-1
+    // Progressive fetch queue: hero start (0) & final rooftop (last) first, then initial swipe frames 1..15,
+    // then dense stride fill across the entire sequence during the 3.4s handshake preloader!
     const queue: number[] = [0];
     const seen = new Set<number>([0]);
     if (lastFrameIdx > 0) {
       queue.push(lastFrameIdx);
       seen.add(lastFrameIdx);
     }
-    for (const stride of [8, 4, 2, 1]) {
+    const initialBurst = Math.min(lastFrameIdx, 15);
+    for (let i = 1; i <= initialBurst; i++) {
+      if (!seen.has(i)) {
+        seen.add(i);
+        queue.push(i);
+      }
+    }
+    for (const stride of [4, 2, 1]) {
       for (let i = 0; i < activeCount; i += stride) {
         if (!seen.has(i)) {
           seen.add(i);
@@ -222,13 +298,14 @@ export function MiamiFilmCanvas({
     }
 
     let queueCursor = 0;
-    const pumpQueue = () => {
+    const pumpFetchQueue = () => {
       while (queueCursor < queue.length && !disposed) {
         const nextIdx = queue[queueCursor++];
         if (!blobs[nextIdx] && !fetching[nextIdx]) {
-          const priorityDecode = nextIdx === 0 || nextIdx === lastFrameIdx;
-          void fetchFrame(nextIdx, priorityDecode).finally(() => {
-            if (!disposed) pumpQueue();
+          const priority =
+            nextIdx === 0 || nextIdx === lastFrameIdx || nextIdx <= initialBurst;
+          void fetchFrame(nextIdx, priority).finally(() => {
+            if (!disposed) pumpFetchQueue();
           });
           return;
         }
@@ -238,7 +315,7 @@ export function MiamiFilmCanvas({
     void fetchFrame(0, true).finally(() => {
       if (disposed) return;
       for (let w = 0; w < FETCH_CONCURRENCY; w++) {
-        pumpQueue();
+        pumpFetchQueue();
       }
     });
 
@@ -255,8 +332,8 @@ export function MiamiFilmCanvas({
     };
 
     const resize = () => {
-      // Measure canvas.clientWidth/clientHeight (excludes Windows scrollbar, matches NightRooftopPie 1:1)
-      const dprCap = useMobileAssets ? 1.5 : directMapping ? 2.0 : 1.25;
+      // Full 2x Retina sharpness on BOTH desktop and mobile (excludes Windows scrollbar via clientWidth)
+      const dprCap = directMapping ? 2.0 : 1.25;
       const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
       const cssW = canvas.clientWidth || document.documentElement.clientWidth;
       const cssH = canvas.clientHeight || document.documentElement.clientHeight;
@@ -275,7 +352,7 @@ export function MiamiFilmCanvas({
 
     let springPos = clamp01(targetProgressRef.current);
     let springVel = 0;
-    const OMEGA = directMapping ? 11.5 : 24.0;
+    const OMEGA = directMapping ? 13.5 : 24.0;
     let lastDrawnIdx = -1;
     let lastDrawnScaleKey = -1;
     let lastWindowCenter = -1;
@@ -386,7 +463,6 @@ export function MiamiFilmCanvas({
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(src, dx, dy, dw, dh);
 
-      // Soft midnight feathering when portrait mobile zooms out so edges dissolve seamlessly into #05080F
       if (stage && stage.isPortraitFit && dy > 0) {
         const feather = Math.max(24, dh * 0.14);
         const topGrad = ctx.createLinearGradient(0, dy, 0, dy + feather);

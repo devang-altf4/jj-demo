@@ -113,7 +113,7 @@ export function NightLandingExperience() {
       ref={runwayRef}
       id="night-hero"
       aria-label="J&J Equity Group — Night Scroll Experience"
-      className="relative min-h-[360vh] w-full bg-[#05080F] text-white select-none"
+      className="relative min-h-[300vh] sm:min-h-[360vh] w-full bg-[#05080F] text-white select-none"
     >
       {/* Ultra-thin top scroll progress hairline */}
       <div

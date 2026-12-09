@@ -16,8 +16,8 @@ export interface RooftopNavSlice {
 export const NIGHT_MEDIA = {
   frameFolder: "/frames/miami-night-hd2",
   frameCount: 120,
-  mobileFrameFolder: "/frames/miami-night-mobile",
-  mobileFrameCount: 60,
+  mobileFrameFolder: "/frames/miami-night-mobile-hd",
+  mobileFrameCount: 96,
   rooftopStill: "/media/miami-night-rooftop.webp",
   nightZoomMp4: "/media/miami-night-zoom.mp4",
   handshakeLoop: "/media/kaseya-handshake.mp4",
