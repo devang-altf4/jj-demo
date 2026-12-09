@@ -57,11 +57,20 @@ function createOuterArcPath(startAngle: number, endAngle: number): string {
   return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${OUTER_R - 0.5} ${OUTER_R - 0.5} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
 }
 
+// Exact symmetric visual centroids for each of the 5 annular sectors (INNER_R=76, OUTER_R=248.5)
+// Guarantees equal horizontal & vertical breathing room from the inner hub, outer rim, and side seams
+const SECTOR_LABEL_COORDS: readonly { x: number; y: number }[] = [
+  { x: 250, y: 92 },   // 0: Portfolio (top center)
+  { x: 398, y: 202 },  // 1: Real Estate (upper-right, centered between inner ring x=308 and outer rim x=493)
+  { x: 348, y: 374 },  // 2: Settlements (lower-right, centered between vertical seam x=250 and outer curve x=460)
+  { x: 152, y: 374 },  // 3: Careers (lower-left, exact mirror of Settlements)
+  { x: 102, y: 202 },  // 4: About (upper-left, exact mirror of Real Estate)
+];
+
 const SLICE_GEOMETRIES = ROOFTOP_SLICES.map((slice, idx) => {
   const start = START_OFFSET + idx * SLICE_STEP;
   const end = START_OFFSET + (idx + 1) * SLICE_STEP;
-  const mid = (start + end) / 2;
-  const labelPos = polar((INNER_R + OUTER_R) * 0.555, mid);
+  const labelPos = SECTOR_LABEL_COORDS[idx] ?? polar((INNER_R + OUTER_R) * 0.494, (start + end) / 2);
 
   return {
     slice,
@@ -228,9 +237,9 @@ export function NightRooftopPie({
                       textAnchor="middle"
                       dominantBaseline="central"
                       fill="#FFFFFF"
-                      fontSize="21.5"
+                      fontSize="20"
                       fontWeight="400"
-                      letterSpacing="0.8"
+                      letterSpacing="0.6"
                       style={{
                         fontFamily: "var(--font-cormorant), Georgia, serif",
                       }}

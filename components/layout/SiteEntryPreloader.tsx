@@ -52,6 +52,16 @@ function PreloaderStage({ version }: { version: SiteVersion }) {
   const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   const finishPreloader = useCallback(() => {
+    const vid = handshakeVideoRef.current;
+    if (vid) {
+      try {
+        vid.pause();
+        vid.removeAttribute("src");
+        vid.load();
+      } catch {
+        // Ignore media release errors
+      }
+    }
     setDismissed(true);
     if (version === "concept4") {
       hasPlayedSincePageLoad = true;

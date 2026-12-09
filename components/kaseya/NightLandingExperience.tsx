@@ -135,6 +135,8 @@ export function NightLandingExperience() {
             smoothedProgressRef={smoothedProgressRef}
             frameCount={NIGHT_MEDIA.frameCount}
             frameFolder={NIGHT_MEDIA.frameFolder}
+            mobileFrameCount={NIGHT_MEDIA.mobileFrameCount}
+            mobileFrameFolder={NIGHT_MEDIA.mobileFrameFolder}
             reducedMotion={reducedMotion}
             directMapping
             fitCircumference
