@@ -143,7 +143,7 @@ export function NightRooftopPie({
     <div
       ref={containerRef}
       data-night-rooftop-pie="true"
-      className="pointer-events-none fixed inset-0 z-20 select-none"
+      className="pointer-events-none fixed top-0 left-0 z-20 w-full h-screen supports-[height:100lvh]:h-[100lvh] select-none"
       style={{
         opacity: clampedReveal,
         transition:
@@ -168,14 +168,14 @@ export function NightRooftopPie({
           boxShadow: "0 20px 60px rgba(0, 0, 0, 0.55)",
         }}
       >
-        {/* Clean, sleek matte smoked obsidian glass disc */}
+        {/* Clean, sleek matte smoked obsidian glass disc (backdrop-filter disabled while hidden so iOS Safari skips per-frame canvas readback during scroll) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 rounded-full border border-white/30"
           style={{
             background: "rgba(8, 12, 20, 0.72)",
-            backdropFilter: "blur(8px)",
-            WebkitBackdropFilter: "blur(8px)",
+            backdropFilter: clampedReveal > 0.01 ? "blur(8px)" : "none",
+            WebkitBackdropFilter: clampedReveal > 0.01 ? "blur(8px)" : "none",
           }}
         />
 

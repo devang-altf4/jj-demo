@@ -36,8 +36,9 @@ export function NightLandingExperience() {
   const targetProgressRef = useRef<number>(0);
   const smoothedProgressRef = useRef<number>(0);
   const topProgressRef = useRef<HTMLDivElement | null>(null);
+  const scrollCueRef = useRef<HTMLDivElement | null>(null);
 
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
+  const [cueInteractive, setCueInteractive] = useState<boolean>(true);
   const [atFinalFrame, setAtFinalFrame] = useState<boolean>(false);
   const [hoveredSlice, setHoveredSlice] = useState<RooftopNavSlice | null>(null);
 
@@ -47,8 +48,11 @@ export function NightLandingExperience() {
     if (reducedMotion) {
       targetProgressRef.current = 1;
       smoothedProgressRef.current = 1;
+      if (scrollCueRef.current) {
+        scrollCueRef.current.style.opacity = "0";
+      }
       const id = requestAnimationFrame(() => {
-        setScrollProgress(1);
+        setCueInteractive(false);
         setAtFinalFrame(true);
       });
       return () => cancelAnimationFrame(id);
@@ -58,11 +62,13 @@ export function NightLandingExperience() {
     window.scrollTo({ top: 0, behavior: "instant" });
     targetProgressRef.current = 0;
     smoothedProgressRef.current = 0;
+    let lastCueInteractive = true;
     const resetId = requestAnimationFrame(() => {
-      setScrollProgress(0);
+      setCueInteractive(true);
       setAtFinalFrame(false);
     });
 
+    // Zero React setState calls on normal scroll ticks -> eliminates 120Hz React reconciliations on iPhone!
     const updateFromScroll = () => {
       const runway = runwayRef.current;
       if (!runway) return;
@@ -70,13 +76,25 @@ export function NightLandingExperience() {
       const raw = (window.scrollY - runway.offsetTop) / maxScroll;
       const p = Math.max(0, Math.min(1, raw));
       targetProgressRef.current = p;
-      setScrollProgress(p);
-      if (p < 0.96) {
-        setAtFinalFrame(false);
-      }
 
       if (topProgressRef.current) {
         topProgressRef.current.style.transform = `scaleX(${p})`;
+      }
+
+      const cueOpacity = Math.max(0, Math.min(1, 1 - p / 0.12));
+      if (scrollCueRef.current) {
+        scrollCueRef.current.style.opacity = String(cueOpacity);
+        scrollCueRef.current.style.transform = `translate3d(0, ${((1 - cueOpacity) * 10).toFixed(1)}px, 0)`;
+      }
+
+      const shouldBeInteractive = cueOpacity > 0.5;
+      if (shouldBeInteractive !== lastCueInteractive) {
+        lastCueInteractive = shouldBeInteractive;
+        setCueInteractive(shouldBeInteractive);
+      }
+
+      if (p < 0.96) {
+        setAtFinalFrame((prev) => (prev ? false : prev));
       }
     };
 
@@ -101,10 +119,8 @@ export function NightLandingExperience() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Start state (0..0.12): clean subtle scroll prompt over the open night skyline
-  const startPromptOpacity = Math.max(0, Math.min(1, 1 - scrollProgress / 0.12));
   // Pie chart ONLY fades in slowly AFTER full scroll settles onto the exact final rooftop frame!
-  const showPie = atFinalFrame && (reducedMotion || scrollProgress >= 0.98);
+  const showPie = atFinalFrame || reducedMotion;
   const pieReveal = showPie ? 1 : 0;
   const pieInteractive = showPie;
 
@@ -128,7 +144,7 @@ export function NightLandingExperience() {
       </div>
 
       {/* 1. Fixed Full-Bleed Night-Mode Aerial Film Canvas (Scrolls 0..1: Night Miami Skyline -> Dead-Center 90° Rooftop) */}
-      <div className="fixed inset-0 z-0 overflow-hidden bg-[#05080F]">
+      <div className="fixed top-0 left-0 z-0 w-full h-screen supports-[height:100lvh]:h-[100lvh] overflow-hidden bg-[#05080F]">
         {isHydrated && (
           <MiamiFilmCanvas
             targetProgressRef={targetProgressRef}
@@ -158,19 +174,20 @@ export function NightLandingExperience() {
 
       {/* 2. Opening State Scroll Cue (Visible ONLY at top over wide Miami night skyline, fades immediately on scroll) */}
       <div
+        ref={scrollCueRef}
         data-scroll-cue="true"
         className="pointer-events-none fixed inset-x-0 bottom-8 sm:bottom-10 z-30 flex flex-col items-center justify-center gap-3 px-4 text-center"
         style={{
-          opacity: startPromptOpacity,
-          transform: `translateY(${((1 - startPromptOpacity) * 10).toFixed(1)}px)`,
+          opacity: reducedMotion ? 0 : 1,
+          transform: "translate3d(0, 0px, 0)",
         }}
       >
         <button
           type="button"
           onClick={scrollToRooftop}
-          tabIndex={startPromptOpacity > 0.5 ? 0 : -1}
+          tabIndex={cueInteractive ? 0 : -1}
           className={`${
-            startPromptOpacity > 0.5 ? "pointer-events-auto" : "pointer-events-none"
+            cueInteractive ? "pointer-events-auto" : "pointer-events-none"
           } focus-ring inline-flex flex-col items-center gap-2.5 bg-transparent text-xs font-medium uppercase tracking-[0.26em] text-white/90 hover:text-white transition-colors cursor-pointer [text-shadow:0_2px_14px_rgba(0,0,0,0.95)]`}
         >
           <span>Scroll to Explore</span>

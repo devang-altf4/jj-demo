@@ -41,10 +41,11 @@ function detectMobileOrIOS(): boolean {
 }
 
 /**
- * Retina-sharp, zero-stutter, iOS-safe Canvas2D ImageBitmap film player:
+ * Retina-sharp, zero-flicker, iOS-safe Canvas2D ImageBitmap film player:
  * - Mobile/iOS: 96-frame 1280x720 HD motion + 1920x1080 hero/rooftop stills, 2x Retina DPR,
- *   bounded 34-bitmap GPU LRU window (~135MB peak — safe under iOS ~350-500MB Jetsam cap),
- *   and throttled 2-slot priority decoder so scrolling stays silky 60/120fps.
+ *   lean 14-bitmap GPU LRU window (~60MB peak — well under iOS WebKit's IOSurface purge threshold),
+ *   deferred bmp.close() (prevents async WebKit GPU command-buffer black frames),
+ *   and render-synchronized canvas resizing (never clears canvas outside rAF drawImage).
  * - Desktop: Full 120-frame 1920x1080 Retina sequence kept resident with throttled background decode.
  */
 export function MiamiFilmCanvas({
@@ -80,9 +81,10 @@ export function MiamiFilmCanvas({
       useMobileAssets && mobileFrameCount ? mobileFrameCount : frameCount;
     const lastFrameIdx = Math.max(0, activeCount - 1);
 
-    // Mobile/iOS bounded to 34 GPU bitmaps (~135MB peak vs 995MB OOM crash); Desktop keeps all frames resident
-    const MAX_GPU_BITMAPS = useMobileAssets ? 34 : activeCount;
-    const DECODE_WINDOW_RADIUS = useMobileAssets ? 15 : activeCount;
+    // Mobile/iOS bounded to 14 GPU bitmaps (~60MB peak — prevents WebKit IOSurface purges & blank flickers);
+    // Desktop keeps all 120 1080p frames resident with zero eviction.
+    const MAX_GPU_BITMAPS = useMobileAssets ? 14 : activeCount;
+    const DECODE_WINDOW_RADIUS = useMobileAssets ? 5 : activeCount;
     const MAX_CONCURRENT_DECODES = useMobileAssets ? 2 : 3;
     const FETCH_CONCURRENCY = useMobileAssets ? 6 : 10;
 
@@ -93,18 +95,30 @@ export function MiamiFilmCanvas({
     const bitmaps = new Map<number, ImageBitmap | HTMLImageElement>();
     const objectUrls = new Map<number, string>();
     const wantedToDecode = new Set<number>();
+    const pendingCloseTimers = new Set<number>();
 
     let activeDecodes = 0;
     let currentFocusIdx = reducedMotion && directMapping ? lastFrameIdx : 0;
+    let lastDrawnIdx = -1;
     let dirty = true;
 
-    const releaseBitmap = (idx: number) => {
+    const releaseBitmap = (idx: number, immediate = false) => {
       const bmp = bitmaps.get(idx);
       if (bmp) {
-        if ("close" in bmp && typeof bmp.close === "function") {
-          bmp.close();
-        }
         bitmaps.delete(idx);
+        if ("close" in bmp && typeof bmp.close === "function") {
+          if (immediate) {
+            bmp.close();
+          } else {
+            // Defer ImageBitmap.close() so iOS WebKit's async GPU Process finishes any
+            // in-flight drawImage() command referencing this IOSurface (prevents black flicker).
+            const timerId = window.setTimeout(() => {
+              pendingCloseTimers.delete(timerId);
+              bmp.close();
+            }, 220);
+            pendingCloseTimers.add(timerId);
+          }
+        }
       }
       const objUrl = objectUrls.get(idx);
       if (objUrl) {
@@ -116,14 +130,20 @@ export function MiamiFilmCanvas({
     const evictIfNeeded = () => {
       if (bitmaps.size <= MAX_GPU_BITMAPS) return;
       const candidates = Array.from(bitmaps.keys())
-        .filter((i) => i !== 0 && i !== lastFrameIdx && i !== currentFocusIdx)
+        .filter(
+          (i) =>
+            i !== 0 &&
+            i !== lastFrameIdx &&
+            i !== currentFocusIdx &&
+            i !== lastDrawnIdx
+        )
         .sort(
           (a, b) =>
             Math.abs(b - currentFocusIdx) - Math.abs(a - currentFocusIdx)
         );
       while (bitmaps.size > MAX_GPU_BITMAPS && candidates.length > 0) {
         const victim = candidates.shift();
-        if (victim !== undefined) releaseBitmap(victim);
+        if (victim !== undefined) releaseBitmap(victim, false);
       }
     };
 
@@ -281,7 +301,7 @@ export function MiamiFilmCanvas({
       queue.push(lastFrameIdx);
       seen.add(lastFrameIdx);
     }
-    const initialBurst = Math.min(lastFrameIdx, 15);
+    const initialBurst = Math.min(lastFrameIdx, useMobileAssets ? 6 : 15);
     for (let i = 1; i <= initialBurst; i++) {
       if (!seen.has(i)) {
         seen.add(i);
@@ -331,29 +351,34 @@ export function MiamiFilmCanvas({
       return -1;
     };
 
-    const resize = () => {
-      // Full 2x Retina sharpness on BOTH desktop and mobile (excludes Windows scrollbar via clientWidth)
+    // Record target canvas pixel dimensions WITHOUT mutating canvas.width/height here!
+    // Mutating canvas.width/height inside ResizeObserver/resize (e.g. when iOS Safari's URL bar
+    // collapses mid-scroll) synchronously wipes the canvas buffer to blank before rAF draws -> flicker!
+    // Instead, apply pendingW/pendingH inside render() immediately before ctx.drawImage().
+    let pendingW = 0;
+    let pendingH = 0;
+
+    const measureCanvasSize = () => {
       const dprCap = directMapping ? 2.0 : 1.25;
       const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
       const cssW = canvas.clientWidth || document.documentElement.clientWidth;
       const cssH = canvas.clientHeight || document.documentElement.clientHeight;
       const w = Math.max(1, Math.round(cssW * dpr));
       const h = Math.max(1, Math.round(cssH * dpr));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
+      if (pendingW !== w || pendingH !== h) {
+        pendingW = w;
+        pendingH = h;
         dirty = true;
       }
     };
-    resize();
-    const ro = new ResizeObserver(resize);
+    measureCanvasSize();
+    const ro = new ResizeObserver(measureCanvasSize);
     ro.observe(canvas);
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", measureCanvasSize);
 
     let springPos = clamp01(targetProgressRef.current);
     let springVel = 0;
     const OMEGA = directMapping ? 13.5 : 24.0;
-    let lastDrawnIdx = -1;
     let lastDrawnScaleKey = -1;
     let lastWindowCenter = -1;
     let wasAtFinal = false;
@@ -420,19 +445,32 @@ export function MiamiFilmCanvas({
         }
       }
 
-      const vw = canvas.width;
-      const vh = canvas.height;
+      const vw = pendingW || canvas.width || 1;
+      const vh = pendingH || canvas.height || 1;
       const stage = fitCircumference
         ? computeNightStageRect(vw, vh, springPos)
         : null;
       const scaleKey = stage ? Math.round(stage.dh) : 0;
+      const needsResize = canvas.width !== vw || canvas.height !== vh;
 
-      if (!dirty && resolvedIdx === lastDrawnIdx && scaleKey === lastDrawnScaleKey) {
+      if (
+        !dirty &&
+        !needsResize &&
+        resolvedIdx === lastDrawnIdx &&
+        scaleKey === lastDrawnScaleKey
+      ) {
         return;
       }
 
       const src = bitmaps.get(resolvedIdx);
       if (!src) return;
+
+      // Apply pending backing-store resize atomically right before drawImage in the same tick
+      // so WebKit can NEVER composite an empty cleared canvas frame during iOS Safari bar animation.
+      if (needsResize) {
+        canvas.width = vw;
+        canvas.height = vh;
+      }
 
       const sw = "width" in src ? src.width : 1920;
       const sh = "height" in src ? src.height : 1080;
@@ -490,8 +528,10 @@ export function MiamiFilmCanvas({
       disposed = true;
       cancelAnimationFrame(rafId);
       ro.disconnect();
-      window.removeEventListener("resize", resize);
-      Array.from(bitmaps.keys()).forEach((k) => releaseBitmap(k));
+      window.removeEventListener("resize", measureCanvasSize);
+      pendingCloseTimers.forEach((id) => window.clearTimeout(id));
+      pendingCloseTimers.clear();
+      Array.from(bitmaps.keys()).forEach((k) => releaseBitmap(k, true));
     };
   }, [
     frameCount,
@@ -510,7 +550,7 @@ export function MiamiFilmCanvas({
       ref={canvasRef}
       data-miami-film-canvas="true"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full block bg-[#05080F]"
+      className="pointer-events-none absolute inset-0 h-full w-full block bg-[#05080F] [transform:translate3d(0,0,0)]"
     />
   );
 }
