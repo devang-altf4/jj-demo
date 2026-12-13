@@ -12,7 +12,7 @@ import { usePathname } from "next/navigation";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { BrandLogo } from "@/components/ui/BrandLogo";
-import { KASEYA_MEDIA } from "@/content/figures";
+import { NIGHT_MEDIA } from "@/content/institutional";
 
 type SiteVersion = "concept4" | "concept2";
 
@@ -204,17 +204,17 @@ function PreloaderStage({ version }: { version: SiteVersion }) {
       {version === "concept4" ? (
         <div
           ref={backdropRef}
-          className="absolute inset-0 bg-[#05080F] text-white flex flex-col items-center justify-between px-6 py-8 sm:py-10 overflow-hidden"
+          className="absolute inset-0 bg-[#FFFFFF] text-[#0B1628] flex flex-col items-center justify-between px-6 py-8 sm:py-10 overflow-hidden"
         >
-          {/* FULLSCREEN 1080p Executive Handshake Video */}
+          {/* FULLSCREEN 1080p Light-Mode White-Background Executive Handshake Video */}
           <div
             ref={videoWrapRef}
-            className="pointer-events-none absolute inset-0 overflow-hidden"
+            className="pointer-events-none absolute inset-0 overflow-hidden bg-[#FFFFFF]"
           >
             <video
               ref={handshakeVideoRef}
-              src={KASEYA_MEDIA.handshakeLoop}
-              poster={KASEYA_MEDIA.handshakePoster}
+              src={NIGHT_MEDIA.handshakeLoop}
+              poster={NIGHT_MEDIA.handshakePoster}
               autoPlay
               muted
               playsInline
@@ -224,37 +224,30 @@ function PreloaderStage({ version }: { version: SiteVersion }) {
               }}
               className="h-full w-full object-cover object-center scale-[1.03]"
             />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-b from-[#05080F]/70 via-transparent to-[#05080F]/80"
-            />
           </div>
 
-          {/* Top Crisp White Logo (No unwanted location/buzzword subtitles) */}
+          {/* Top Crisp Dark Logo on Pure White Background */}
           <div
             ref={headerRef}
             className="relative z-10 flex flex-col items-center text-center pt-1"
           >
-            <BrandLogo
-              priority
-              className="h-9 sm:h-11 w-auto drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]"
-            />
+            <BrandLogo priority inverted className="h-9 sm:h-11 w-auto" />
           </div>
 
-          {/* Bottom Minimal Crisp White Progress Hairline */}
+          {/* Bottom Minimal Crisp Dark Progress Hairline */}
           <div
             ref={footerRef}
             className="relative z-10 flex flex-col items-center gap-2.5 w-52 sm:w-64 pb-12 sm:pb-0"
           >
-            <div className="h-[1.5px] w-full bg-white/20 overflow-hidden">
+            <div className="h-[1.5px] w-full bg-[#0B1628]/15 overflow-hidden">
               <div
                 ref={progressBarRef}
-                className="h-full w-full bg-white"
+                className="h-full w-full bg-[#0B1628]"
               />
             </div>
             <span
               ref={pctRef}
-              className="text-[11px] font-medium uppercase tracking-[0.26em] text-white/90 tabular-nums [text-shadow:0_2px_12px_rgba(0,0,0,0.9)]"
+              className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#0B1628] tabular-nums"
             >
               00%
             </span>

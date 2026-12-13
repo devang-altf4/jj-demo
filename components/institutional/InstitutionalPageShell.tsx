@@ -8,12 +8,16 @@ import { useReducedMotion } from "@/lib/useReducedMotion";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { INSTITUTIONAL_NAV } from "@/content/institutional";
 
+type HeroAlign = "top-left" | "center-left" | "bottom-left" | "top-right" | "bottom-right";
+
 interface InstitutionalPageShellProps {
   eyebrow: string;
   title: string;
   lead: string;
   backgroundImage?: string;
   backgroundAlt?: string;
+  /** Places the hero text cleanly in the open/calmest zone of each background photo */
+  heroAlign?: HeroAlign;
   children: ReactNode;
 }
 
@@ -23,6 +27,7 @@ export function InstitutionalPageShell({
   lead,
   backgroundImage,
   backgroundAlt = "",
+  heroAlign = "center-left",
   children,
 }: InstitutionalPageShellProps) {
   const rootRef = useRef<HTMLElement | null>(null);
@@ -168,25 +173,39 @@ export function InstitutionalPageShell({
     };
   }, [reducedMotion]);
 
+  const heroPlacementClass =
+    heroAlign === "top-left"
+      ? "mt-6 mb-auto max-w-2xl"
+      : heroAlign === "top-right"
+        ? "mt-6 mb-auto lg:ml-auto lg:text-right max-w-2xl"
+        : heroAlign === "bottom-left"
+          ? "mt-auto mb-4 max-w-2xl"
+          : heroAlign === "bottom-right"
+            ? "mt-auto mb-4 lg:ml-auto lg:text-right max-w-2xl"
+            : "my-auto max-w-3xl";
+
   return (
-    <main ref={rootRef} className="relative min-h-screen bg-[#05080F] text-white">
+    <main
+      ref={rootRef}
+      className="relative min-h-screen bg-[#0B1628] text-[#0B1628]"
+    >
       {/* Live 2px Top Scroll Progress Hairline */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 inset-x-0 z-50 h-[2px] bg-white/10"
+        className="pointer-events-none fixed top-0 inset-x-0 z-50 h-[2px] bg-white/15"
       >
         <div
           ref={progressRef}
-          className="h-full w-full origin-left bg-white/85"
+          className="h-full w-full origin-left bg-white/90"
           style={{ transform: "scaleX(0)" }}
         />
       </div>
 
-      {/* FULL-PAGE FIXED IMMERSIVE DAYTIME ARCHITECTURAL BACKGROUND WITH SCROLL PARALLAX */}
+      {/* FULL-PAGE FIXED IMMERSIVE DAYTIME ARCHITECTURAL BACKGROUND WITH OPTION 3 BALANCED CINEMATIC SCRIM */}
       {backgroundImage && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0B1624]"
+          className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0B1628]"
         >
           <div
             ref={bgLayerRef}
@@ -202,52 +221,49 @@ export function InstitutionalPageShell({
             />
           </div>
 
-          {/* Balanced coastal daylight editorial scrim: preserves bright sunlit architecture clearly while keeping white hero typography effortlessly legible */}
+          {/* Option 3: Clean balanced ~42% deep-navy architectural scrim — zero boxed cards on hero, zero white glow, pure legible white typography */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, rgba(6,12,22,0.56) 0%, rgba(6,12,22,0.34) 36%, rgba(6,12,22,0.44) 74%, rgba(6,12,22,0.68) 100%)",
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(circle at 78% 26%, rgba(6,12,22,0.06) 0%, rgba(6,12,22,0.52) 100%)",
+                "linear-gradient(180deg, rgba(11,22,40,0.48) 0%, rgba(11,22,40,0.36) 45%, rgba(11,22,40,0.52) 100%)",
             }}
           />
         </div>
       )}
 
-      {/* CINEMATIC OPENING HERO HEADER */}
-      <section className="relative z-10 flex min-h-[68vh] sm:min-h-[74vh] flex-col justify-between mx-auto max-w-[1180px] px-5 sm:px-10 lg:px-14 pt-28 sm:pt-36 pb-12 sm:pb-16">
+      {/* CINEMATIC OPENING HERO HEADER — PURE CRISP WHITE TYPOGRAPHY POSITIONED IN PHOTO'S CLEANEST OPEN ZONE */}
+      <section className="relative z-10 flex min-h-[70vh] sm:min-h-[76vh] flex-col justify-between mx-auto max-w-[1180px] px-5 sm:px-10 lg:px-14 pt-28 sm:pt-36 pb-12 sm:pb-16">
         <div data-hero-anim="">
           <Link
             href="/"
-            className="focus-ring inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-white/75 hover:text-white transition-colors [text-shadow:0_2px_12px_rgba(0,0,0,0.85)]"
+            className="focus-ring inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80 hover:text-white transition-colors"
           >
             <span aria-hidden="true">←</span>
             <span>Back to Home</span>
           </Link>
         </div>
 
-        <div className="my-auto py-10 space-y-5 max-w-3xl">
+        <div className={`py-8 space-y-5 ${heroPlacementClass}`}>
           <p
             data-hero-anim=""
-            className="text-xs font-semibold uppercase tracking-[0.28em] text-white/80 [text-shadow:0_2px_14px_rgba(0,0,0,0.9)]"
+            className="text-xs font-semibold uppercase tracking-[0.28em] text-white/80"
           >
             {eyebrow}
           </p>
           <h1
             data-hero-anim=""
-            className="font-serif-display text-5xl sm:text-7xl font-normal tracking-[-0.02em] leading-[1.02] text-white [text-shadow:0_6px_32px_rgba(0,0,0,0.85)]"
+            className="font-serif-display text-5xl sm:text-7xl font-normal tracking-[-0.02em] leading-[1.02] text-white"
           >
             {title}
           </h1>
           <p
             data-hero-anim=""
-            className="text-base sm:text-xl text-white/90 leading-relaxed max-w-2xl [text-shadow:0_2px_18px_rgba(0,0,0,0.88)]"
+            className={`text-base sm:text-xl text-white/90 leading-relaxed max-w-2xl ${
+              heroAlign === "top-right" || heroAlign === "bottom-right"
+                ? "lg:ml-auto"
+                : ""
+            }`}
           >
             {lead}
           </p>
@@ -256,11 +272,11 @@ export function InstitutionalPageShell({
         <div className="space-y-4">
           <div
             data-hero-rule=""
-            className="h-[1px] w-full bg-gradient-to-r from-white/55 via-white/20 to-transparent"
+            className="h-[1px] w-full bg-gradient-to-r from-white/55 via-white/25 to-transparent"
           />
           <div
             data-hero-anim=""
-            className="flex items-center justify-between text-[11px] uppercase tracking-[0.22em] text-white/70 [text-shadow:0_2px_12px_rgba(0,0,0,0.9)]"
+            className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80"
           >
             <span>J&amp;J Equity Group</span>
             <span className="inline-flex items-center gap-2">
@@ -271,19 +287,19 @@ export function InstitutionalPageShell({
         </div>
       </section>
 
-      {/* FOREGROUND GLASS CONTENT FLOWING OVER THE LIVE ARCHITECTURAL BACKGROUND */}
+      {/* FOREGROUND FROSTED LIGHT GLASS CONTENT FLOWING OVER THE LIVE ARCHITECTURAL BACKGROUND */}
       <div className="relative z-10 mx-auto max-w-[1180px] px-5 sm:px-10 lg:px-14 pt-8 pb-24 sm:pb-32 space-y-24">
         {children}
       </div>
 
-      {/* TRANSLUCENT GLASS INSTITUTIONAL FOOTER */}
-      <footer className="relative z-10 border-t border-white/15 bg-[#04070D]/80 backdrop-blur-md">
+      {/* LIGHT FROSTED GLASS INSTITUTIONAL FOOTER */}
+      <footer className="relative z-10 border-t border-[#0B1628]/12 bg-white/88 backdrop-blur-md">
         <div className="mx-auto max-w-[1180px] px-5 sm:px-10 lg:px-14 py-12 flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
             <Link href="/" className="inline-block">
-              <BrandLogo className="h-6 w-auto" />
+              <BrandLogo inverted className="h-6 w-auto" />
             </Link>
-            <p className="text-xs text-white/55">
+            <p className="text-xs text-[#475569]">
               J&amp;J Equity Group · Servicing athletes &amp; companies from any
               state, any country.
             </p>
@@ -291,20 +307,20 @@ export function InstitutionalPageShell({
 
           <nav
             aria-label="Footer navigation"
-            className="flex flex-wrap gap-x-6 gap-y-2 text-xs uppercase tracking-[0.16em] text-white/70"
+            className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium uppercase tracking-[0.15em] text-[#334155]"
           >
             {INSTITUTIONAL_NAV.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="hover:text-white transition-colors"
+                className="hover:text-[#0B1628] transition-colors"
               >
                 {item.label}
               </Link>
             ))}
             <Link
               href="/contact"
-              className="text-white hover:text-white/80 transition-colors"
+              className="font-semibold text-[#0B1628] hover:text-[#334155] transition-colors"
             >
               Contact
             </Link>

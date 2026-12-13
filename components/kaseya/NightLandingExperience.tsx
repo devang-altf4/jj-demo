@@ -128,23 +128,23 @@ export function NightLandingExperience() {
     <div
       ref={runwayRef}
       id="night-hero"
-      aria-label="J&J Equity Group — Night Scroll Experience"
-      className="relative min-h-[300vh] sm:min-h-[360vh] w-full bg-[#05080F] text-white select-none"
+      aria-label="J&J Equity Group — Daytime Scroll Experience"
+      className="relative min-h-[300vh] sm:min-h-[360vh] w-full bg-[#F4F7FA] text-[#0B1628] select-none"
     >
       {/* Ultra-thin top scroll progress hairline */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 inset-x-0 z-50 h-[2px] bg-white/10"
+        className="pointer-events-none fixed top-0 inset-x-0 z-50 h-[2px] bg-[#0B1628]/10"
       >
         <div
           ref={topProgressRef}
-          className="h-full w-full origin-left bg-white/85"
+          className="h-full w-full origin-left bg-[#0B1628]/85"
           style={{ transform: "scaleX(0)" }}
         />
       </div>
 
-      {/* 1. Fixed Full-Bleed Night-Mode Aerial Film Canvas (Scrolls 0..1: Night Miami Skyline -> Dead-Center 90° Rooftop) */}
-      <div className="fixed top-0 left-0 z-0 w-full h-screen supports-[height:100lvh]:h-[100lvh] overflow-hidden bg-[#05080F]">
+      {/* 1. Fixed Full-Bleed Daytime Aerial Film Canvas (100% vivid untouched sunlit footage — zero white fog curtains!) */}
+      <div className="fixed top-0 left-0 z-0 w-full h-screen supports-[height:100lvh]:h-[100lvh] overflow-hidden bg-[#F4F7FA]">
         {isHydrated && (
           <MiamiFilmCanvas
             targetProgressRef={targetProgressRef}
@@ -159,25 +159,9 @@ export function NightLandingExperience() {
             onAtFinalFrameChange={setAtFinalFrame}
           />
         )}
-
-        {/* Subtle ambient vignette: stays airy over sunlit daytime Miami skyline, softly frames the rooftop dial on arrival */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 transition-opacity duration-700"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 50%, rgba(5,8,15,0) 36%, rgba(4,7,14,0.42) 100%)",
-            opacity: 0.14 + pieReveal * 0.55,
-          }}
-        />
-        {/* Subtle bottom edge gradient so white Scroll Cue & CTA tagline stay razor-readable over sunlit bay water */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#04070D]/65 via-[#04070D]/22 to-transparent"
-        />
       </div>
 
-      {/* 2. Opening State Scroll Cue (Visible ONLY at top over wide Miami night skyline, fades immediately on scroll) */}
+      {/* 2. Opening State Scroll Cue (Visible ONLY at top over sparkling turquoise bay, fades immediately on scroll) */}
       <div
         ref={scrollCueRef}
         data-scroll-cue="true"
@@ -193,17 +177,17 @@ export function NightLandingExperience() {
           tabIndex={cueInteractive ? 0 : -1}
           className={`${
             cueInteractive ? "pointer-events-auto" : "pointer-events-none"
-          } focus-ring inline-flex flex-col items-center gap-2.5 bg-transparent text-xs font-medium uppercase tracking-[0.26em] text-white/90 hover:text-white transition-colors cursor-pointer [text-shadow:0_2px_14px_rgba(0,0,0,0.95)]`}
+          } focus-ring inline-flex flex-col items-center gap-2.5 bg-transparent text-xs font-semibold uppercase tracking-[0.26em] text-white hover:text-white/90 transition-colors cursor-pointer`}
         >
           <span>Scroll to Explore</span>
           <span
             aria-hidden="true"
-            className="h-9 w-[1px] bg-gradient-to-b from-white via-white/70 to-transparent animate-pulse"
+            className="h-9 w-[1px] bg-gradient-to-b from-white via-white/80 to-transparent animate-pulse"
           />
         </button>
       </div>
 
-      {/* 3. Dead-Center Plain Circular Night Rooftop Pie Chart + JJ Medallion (Reveals at end of the 2–3 scrolls) */}
+      {/* 3. Dead-Center Light-Mode Frosted Glass Circular Rooftop Pie Chart + JJ Medallion */}
       {isHydrated && (
         <NightRooftopPie
           reveal={pieReveal}
@@ -229,7 +213,7 @@ export function NightLandingExperience() {
           tabIndex={pieInteractive ? 0 : -1}
           className={`${
             pieInteractive ? "pointer-events-auto" : "pointer-events-none"
-          } focus-ring group inline-flex items-center gap-3 rounded-full bg-white/95 border border-white px-9 sm:px-11 py-3 sm:py-3.5 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.22em] text-[#060B14] hover:bg-transparent hover:text-white transition-all duration-200 shadow-[0_10px_34px_rgba(0,0,0,0.65),0_0_24px_rgba(255,255,255,0.18)]`}
+          } focus-ring group inline-flex items-center gap-3 rounded-full bg-white/95 border border-white px-9 sm:px-11 py-3 sm:py-3.5 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.22em] text-[#0B1628] hover:bg-[#0B1628] hover:text-white hover:border-[#0B1628] transition-all duration-200 shadow-[0_12px_34px_rgba(11,22,40,0.22)]`}
         >
           <span>Contact Us</span>
           <span
@@ -242,7 +226,7 @@ export function NightLandingExperience() {
 
         <p
           aria-live="polite"
-          className="h-4 text-[11px] font-medium tracking-[0.14em] text-white/75 [text-shadow:0_2px_12px_rgba(0,0,0,0.9)]"
+          className="h-4 text-[11px] font-semibold tracking-[0.14em] text-[#0B1628]"
         >
           {hoveredSlice
             ? hoveredSlice.tagline
@@ -261,7 +245,7 @@ export function NightLandingExperience() {
           tabIndex={pieInteractive ? 0 : -1}
           className={`${
             pieInteractive ? "pointer-events-auto" : "pointer-events-none"
-          } focus-ring bg-transparent text-[11px] font-medium uppercase tracking-[0.18em] text-white/60 hover:text-white transition-colors cursor-pointer [text-shadow:0_2px_10px_rgba(0,0,0,0.9)]`}
+          } focus-ring bg-transparent text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0B1628] hover:text-[#0B1628]/75 transition-colors cursor-pointer`}
         >
           ↑ Skyline View
         </button>

@@ -9,6 +9,8 @@ export interface RooftopNavSlice {
   id: InstitutionalSliceId;
   code: string;
   label: string;
+  /** Optional 2-line display split for clean visual centering inside pie wedges */
+  pieLines?: readonly string[];
   href: string;
   tagline: string;
 }
@@ -28,8 +30,8 @@ export const NIGHT_MEDIA = {
   mobileFrameCount: 96,
   rooftopStill: "/media/miami-day-rooftop.webp",
   nightZoomMp4: "/media/miami-night-zoom.mp4",
-  handshakeLoop: "/media/kaseya-handshake.mp4",
-  handshakePoster: "/media/kaseya-handshake-poster.webp",
+  handshakeLoop: "/media/day-handshake.mp4",
+  handshakePoster: "/media/day-handshake-poster.webp",
 } as const;
 
 export const FOUNDER: TeamMember = {
@@ -142,9 +144,10 @@ export const ROOFTOP_SLICES: readonly RooftopNavSlice[] = [
   {
     id: "portfolio",
     code: "01",
-    label: "Portfolio",
+    label: "Athlete NIL Claims",
+    pieLines: ["Athlete NIL", "Claims"],
     href: "/portfolio",
-    tagline: "$5.3B+ in Google Ads antitrust claims & $530M+ in NIL settlements",
+    tagline: "$530M+ in Power 5 athlete NIL settlements purchased (2015–2025)",
   },
   {
     id: "real-estate",
@@ -156,9 +159,10 @@ export const ROOFTOP_SLICES: readonly RooftopNavSlice[] = [
   {
     id: "settlements",
     code: "03",
-    label: "Settlements",
+    label: "Google Ads Antitrust",
+    pieLines: ["Google Ads", "Antitrust"],
     href: "/settlements",
-    tagline: "Google Ads antitrust claim acquisitions & Power 5 athlete NIL payouts",
+    tagline: "$5.3B+ in Google Ads antitrust claims purchased in the last 7 months",
   },
   {
     id: "careers",
@@ -178,108 +182,66 @@ export const ROOFTOP_SLICES: readonly RooftopNavSlice[] = [
 
 export const INSTITUTIONAL_NAV = [
   { label: "About", href: "/about" },
-  { label: "Portfolio", href: "/portfolio" },
+  { label: "Athlete NIL Claims", href: "/portfolio" },
   { label: "Real Estate", href: "/real-estate" },
-  { label: "Settlements", href: "/settlements" },
+  { label: "Google Ads Antitrust", href: "/settlements" },
   { label: "Careers", href: "/careers" },
   { label: "News & Insights", href: "/insights" },
 ] as const;
 
-export const PORTFOLIO_KEY_METRICS = [
-  {
-    value: "$5.3B+",
-    label: "Google Ads Antitrust Claims",
-    note: "Purchased within the last 7 months",
-  },
+export const ATHLETE_NIL_METRICS = [
   {
     value: "$530M+",
-    label: "Athlete NIL Settlements",
-    note: "Power 5 claims purchased across 2015–2025 seasons",
+    label: "NIL Settlements Purchased",
+    note: "Direct buyouts completed for eligible college athletes",
   },
   {
-    value: "$0 Down",
-    label: "Texas Home Buyer Approval",
-    note: "Dedicated first-time home buyer pathway in Texas",
+    value: "2015–2025",
+    label: "Eligible Power 5 Seasons",
+    note: "Attended a Power 5 school from 2015–2016 through 2024–2025",
+  },
+  {
+    value: "Now",
+    label: "Immediate Payout Option",
+    note: "Get paid today instead of waiting 10–20 years",
   },
   {
     value: "Global",
     label: "Worldwide Servicing",
-    note: "Athletes & companies from any state, any country",
+    note: "Servicing athletes from any state, any country",
   },
 ] as const;
 
-export type PortfolioSector =
-  | "all"
-  | "google-ads"
-  | "athlete-nil"
-  | "real-estate";
-
-export interface PortfolioEntry {
-  id: string;
-  sector: Exclude<PortfolioSector, "all">;
-  sectorLabel: string;
-  name: string;
-  status: string;
-  scale: string;
-  summary: string;
-  eligibilityHighlight: string;
-  coverage: string;
-}
-
-export const PORTFOLIO_ENTRIES: readonly PortfolioEntry[] = [
+export const GOOGLE_ADS_METRICS = [
   {
-    id: "entry-google-ads",
-    sector: "google-ads",
-    sectorLabel: "Google Ads Antitrust",
-    name: "Google Ads Antitrust Claim Acquisitions",
-    status: "Primary Focus",
-    scale: "$5.3B+",
-    summary:
-      "We directly purchase qualifying Google Ads antitrust claims from businesses and advertisers affected by supracompetitive search and display ad pricing—helping companies sell their claims and receive capital now rather than waiting years for final litigation outcomes.",
-    eligibilityHighlight:
-      "Businesses & companies with qualifying Google Ads spend seeking immediate claim monetization.",
-    coverage: "Any state, any country",
+    value: "$5.3B+",
+    label: "Google Ads Claims Purchased",
+    note: "Acquired within the last 7 months",
   },
   {
-    id: "entry-athlete-nil",
-    sector: "athlete-nil",
-    sectorLabel: "Athlete NIL Settlements",
-    name: "Power 5 College Athlete NIL Claim Buyouts",
-    status: "Active Mandate",
-    scale: "$530M+",
-    summary:
-      "If a college athlete attended a Power 5 school at any point from the 2015–2016 season through the 2024–2025 season, a settlement claim has been filed on their behalf. We purchase qualifying claims directly so athletes can get paid today instead of waiting 10–20 years.",
-    eligibilityHighlight:
-      "Power 5 college athletes across the 2015–2016 through 2024–2025 athletic seasons.",
-    coverage: "Any state, any country",
+    value: "Direct",
+    label: "Claim Acquisitions",
+    note: "Sell your qualifying claim & unlock capital now",
   },
   {
-    id: "entry-texas-homes",
-    sector: "real-estate",
-    sectorLabel: "Texas Real Estate",
-    name: "Texas First-Time Home Buyer $0 Down Program",
-    status: "Active Program",
-    scale: "$0 Down",
-    summary:
-      "We help first-time home buyers across the state of Texas navigate approval and step into homeownership with $0 down—removing the upfront down-payment barrier through direct, hands-on guidance.",
-    eligibilityHighlight:
-      "First-time home buyers purchasing a primary residence in the state of Texas.",
-    coverage: "State of Texas",
+    value: "Global",
+    label: "Worldwide Servicing",
+    note: "Servicing businesses from any state, any country",
   },
 ] as const;
 
 export const APPROACH_PILLARS = [
   {
     code: "01",
-    title: "Google Ads Antitrust Claims",
+    title: "Google Ads Antitrust",
     description:
-      "Our primary focus is acquiring Google Ads antitrust claims directly—helping business owners and companies worldwide turn pending antitrust claims into immediate capital without waiting through years of appeals and arbitration.",
+      "Our primary focus is acquiring Google Ads antitrust claims directly ($5.3B+ purchased in the last 7 months)—helping business owners worldwide sell their claims and get paid without waiting through years of appeals and arbitration.",
   },
   {
     code: "02",
-    title: "Power 5 Athlete NIL Payouts",
+    title: "Athlete NIL Claims",
     description:
-      "College athletes who attended a Power 5 school from the 2015–2016 season through the 2024–2025 season have claims filed on their behalf. We help athletes get paid now instead of waiting 10–20 years.",
+      "College athletes who attended a Power 5 school from the 2015–2016 season through the 2024–2025 season have claims filed on their behalf. We have purchased over $530M in NIL settlements so athletes get paid now instead of waiting 10–20 years.",
   },
   {
     code: "03",
@@ -293,15 +255,15 @@ export const CAREER_OPENINGS = [
   {
     id: "role-01",
     title: "Claims Acquisition Partner — Google Ads Antitrust",
-    department: "Antitrust Claims",
+    department: "Google Ads Antitrust",
     location: "Nationwide / Global Coverage",
     summary:
       "Connect directly with business owners and corporate advertisers worldwide to review qualifying Google Ads antitrust claims and guide seamless claim acquisitions.",
   },
   {
     id: "role-02",
-    title: "Athlete Relations Partner — Power 5 NIL Settlements",
-    department: "Athlete Settlements",
+    title: "Athlete Relations Partner — Power 5 NIL Claims",
+    department: "Athlete NIL Claims",
     location: "Nationwide / Global Coverage",
     summary:
       "Support former and current Power 5 college athletes (2015–2016 through 2024–2025 seasons) seeking immediate liquidity on their filed NIL settlement claims.",
@@ -328,7 +290,7 @@ export const INSIGHTS_ARTICLES = [
   },
   {
     id: "insight-nil-athletes",
-    category: "Athlete NIL Settlements",
+    category: "Athlete NIL Claims",
     date: "Power 5 Eligibility Guide",
     title:
       "Power 5 Athletes (2015–2016 to 2024–2025): Getting Paid Now Instead of Waiting 10–20 Years",

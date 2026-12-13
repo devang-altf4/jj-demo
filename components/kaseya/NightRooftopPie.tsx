@@ -164,18 +164,18 @@ export function NightRooftopPie({
             clampedReveal > 0.5
               ? "transform 900ms cubic-bezier(0.22, 1, 0.36, 1)"
               : "transform 240ms ease-in",
-          // Understated refined depth shadow (no gaming/neon aura)
-          boxShadow: "0 20px 60px rgba(0, 0, 0, 0.55)",
+          // Airy light-mode elevation shadow
+          boxShadow: "0 22px 58px rgba(11, 22, 40, 0.18)",
         }}
       >
-        {/* Clean, sleek matte smoked obsidian glass disc (backdrop-filter disabled while hidden so iOS Safari skips per-frame canvas readback during scroll) */}
+        {/* Sleek Light-Mode Frosted Alabaster Glass Disc (backdrop-filter disabled while hidden so iOS Safari skips per-frame canvas readback during scroll) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full border border-white/30"
+          className="pointer-events-none absolute inset-0 rounded-full border border-white/80"
           style={{
-            background: "rgba(8, 12, 20, 0.72)",
-            backdropFilter: clampedReveal > 0.01 ? "blur(8px)" : "none",
-            WebkitBackdropFilter: clampedReveal > 0.01 ? "blur(8px)" : "none",
+            background: "rgba(255, 255, 255, 0.78)",
+            backdropFilter: clampedReveal > 0.01 ? "blur(10px)" : "none",
+            WebkitBackdropFilter: clampedReveal > 0.01 ? "blur(10px)" : "none",
           }}
         />
 
@@ -209,11 +209,11 @@ export function NightRooftopPie({
                       d={wedgePath}
                       fill={
                         isHovered
-                          ? "rgba(255, 255, 255, 0.11)"
-                          : "rgba(255, 255, 255, 0)"
+                          ? "rgba(11, 22, 40, 0.08)"
+                          : "rgba(11, 22, 40, 0)"
                       }
-                      stroke="rgba(255, 255, 255, 0.16)"
-                      strokeWidth="0.75"
+                      stroke="rgba(11, 22, 40, 0.16)"
+                      strokeWidth="0.85"
                       style={{
                         transition: "fill 240ms ease",
                       }}
@@ -223,8 +223,8 @@ export function NightRooftopPie({
                     <path
                       d={outerArcPath}
                       fill="none"
-                      stroke="rgba(255, 255, 255, 0.9)"
-                      strokeWidth="1.6"
+                      stroke="#0B1628"
+                      strokeWidth="1.8"
                       style={{
                         opacity: isHovered ? 1 : 0,
                         transition: "opacity 240ms ease",
@@ -236,15 +236,27 @@ export function NightRooftopPie({
                       y={labelY}
                       textAnchor="middle"
                       dominantBaseline="central"
-                      fill="#FFFFFF"
-                      fontSize="20"
-                      fontWeight="400"
-                      letterSpacing="0.6"
+                      fill="#0B1628"
+                      fontSize={slice.pieLines ? "18" : "20"}
+                      fontWeight="500"
+                      letterSpacing="0.4"
                       style={{
                         fontFamily: "var(--font-cormorant), Georgia, serif",
                       }}
                     >
-                      {slice.label}
+                      {slice.pieLines ? (
+                        slice.pieLines.map((line, lineIdx) => (
+                          <tspan
+                            key={line}
+                            x={labelX}
+                            dy={lineIdx === 0 ? "-0.52em" : "1.12em"}
+                          >
+                            {line}
+                          </tspan>
+                        ))
+                      ) : (
+                        slice.label
+                      )}
                     </text>
                   </g>
                 );
@@ -277,16 +289,16 @@ export function NightRooftopPie({
           </g>
         </svg>
 
-        {/* Simple, sleek matte obsidian JJ Center Hub */}
+        {/* Sleek Light-Mode Frosted Alabaster JJ Center Hub */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#070B12] border border-white/25"
+          className="pointer-events-none absolute left-1/2 top-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 border border-[#0B1628]/20 shadow-[0_8px_24px_rgba(11,22,40,0.12)]"
           style={{
             width: `${Math.round(diameter * 0.28)}px`,
             height: `${Math.round(diameter * 0.28)}px`,
           }}
         >
-          <BrandLogo variant="mark" className="h-[42%] w-auto" />
+          <BrandLogo variant="mark" inverted className="h-[42%] w-auto" />
         </div>
       </div>
     </div>

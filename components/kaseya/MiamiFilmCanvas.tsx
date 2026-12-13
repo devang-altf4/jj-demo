@@ -486,7 +486,7 @@ export function MiamiFilmCanvas({
         dw = stage.dw;
         dh = stage.dh;
         if (stage.isPortraitFit) {
-          ctx.fillStyle = "#05080F";
+          ctx.fillStyle = "#F4F7FA";
           ctx.fillRect(0, 0, vw, vh);
         }
       } else {
@@ -504,15 +504,15 @@ export function MiamiFilmCanvas({
       if (stage && stage.isPortraitFit && dy > 0) {
         const feather = Math.max(24, dh * 0.14);
         const topGrad = ctx.createLinearGradient(0, dy, 0, dy + feather);
-        topGrad.addColorStop(0, "#05080F");
-        topGrad.addColorStop(1, "rgba(5, 8, 15, 0)");
+        topGrad.addColorStop(0, "#F4F7FA");
+        topGrad.addColorStop(1, "rgba(244, 247, 250, 0)");
         ctx.fillStyle = topGrad;
         ctx.fillRect(0, dy - 2, vw, feather + 2);
 
         const botY = dy + dh;
         const botGrad = ctx.createLinearGradient(0, botY - feather, 0, botY);
-        botGrad.addColorStop(0, "rgba(5, 8, 15, 0)");
-        botGrad.addColorStop(1, "#05080F");
+        botGrad.addColorStop(0, "rgba(244, 247, 250, 0)");
+        botGrad.addColorStop(1, "#F4F7FA");
         ctx.fillStyle = botGrad;
         ctx.fillRect(0, botY - feather, vw, feather + 2);
       }
@@ -550,7 +550,7 @@ export function MiamiFilmCanvas({
       ref={canvasRef}
       data-miami-film-canvas="true"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full block bg-[#05080F] [transform:translate3d(0,0,0)]"
+      className="pointer-events-none absolute inset-0 h-full w-full block bg-[#F4F7FA] [transform:translate3d(0,0,0)]"
     />
   );
 }

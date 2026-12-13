@@ -6,7 +6,7 @@ import { INSIGHTS_ARTICLES } from "@/content/institutional";
 export const metadata: Metadata = {
   title: "News & Insights | J&J Equity Group",
   description:
-    "Briefings on Google Ads antitrust claims, Power 5 college athlete NIL settlements, and Texas $0 down first-time home buyer approvals.",
+    "Briefings on Google Ads antitrust claims, Power 5 college athlete NIL claims, and Texas $0 down first-time home buyer approvals.",
 };
 
 export default function InsightsPage() {
@@ -14,31 +14,32 @@ export default function InsightsPage() {
     <InstitutionalPageShell
       eyebrow="News & Insights"
       title="Perspectives & Briefings."
-      lead="Insights on Google Ads antitrust claim acquisitions, Power 5 college athlete NIL settlements, and $0 down homeownership in Texas."
+      lead="Insights on Google Ads antitrust claim acquisitions, Power 5 college athlete NIL claims, and $0 down homeownership in Texas."
       backgroundImage="/images/pages/insights-bg.png"
-      backgroundAlt="Reflective architectural glass skyscraper facade"
+      backgroundAlt="Sunlit mirrored architectural glass financial skyscrapers"
+      heroAlign="top-left"
     >
       <section data-reveal-stagger="" className="space-y-6">
         {INSIGHTS_ARTICLES.map((article) => (
           <article
             key={article.id}
-            className="border border-white/15 bg-[#060A14]/68 backdrop-blur-md p-8 sm:p-10 space-y-3 transition-all duration-300 hover:-translate-y-1.5 hover:border-white/35 hover:bg-[#080E1C]/78 shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
+            className="border border-[#0B1628]/12 bg-white/84 backdrop-blur-md p-8 sm:p-10 space-y-3 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0B1628]/30 hover:bg-white/94 shadow-[0_18px_46px_rgba(11,22,40,0.08)]"
           >
-            <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/60">
+            <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">
               <span>{article.category}</span>
               <span>·</span>
               <span>{article.date}</span>
             </div>
-            <h2 className="font-serif-display text-2xl sm:text-4xl font-normal text-white">
+            <h2 className="font-serif-display text-2xl sm:text-4xl font-normal text-[#0B1628]">
               {article.title}
             </h2>
-            <p className="text-sm sm:text-base text-white/75 leading-relaxed max-w-3xl">
+            <p className="text-sm sm:text-base text-[#334155] leading-relaxed max-w-3xl">
               {article.excerpt}
             </p>
             <div className="pt-2">
               <Link
                 href="/contact"
-                className="focus-ring inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/85 hover:text-white transition-colors"
+                className="focus-ring inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#0B1628] hover:text-[#475569] transition-colors"
               >
                 <span>Speak With Our Team</span>
                 <span aria-hidden="true">→</span>

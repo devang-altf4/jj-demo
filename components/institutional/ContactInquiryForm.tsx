@@ -11,6 +11,7 @@ const CATEGORIES = [
 ] as const;
 
 interface FormErrors {
+  recipient?: string;
   name?: string;
   email?: string;
   message?: string;
@@ -18,7 +19,7 @@ interface FormErrors {
 
 export function ContactInquiryForm() {
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
-  const [recipientEmail, setRecipientEmail] = useState<string>(FOUNDER.email);
+  const [recipientEmail, setRecipientEmail] = useState<string>("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -26,6 +27,7 @@ export function ContactInquiryForm() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
 
+  // Email stays strictly in the background for routing — never displayed inside the dropdown UI
   const selectedRecipient =
     ALL_TEAM_CONTACTS.find((m) => m.email === recipientEmail) ?? FOUNDER;
 
@@ -49,6 +51,9 @@ export function ContactInquiryForm() {
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const next: FormErrors = {};
+    if (!recipientEmail) {
+      next.recipient = "Please choose your recipient.";
+    }
     if (!name.trim() || name.trim().length < 2) {
       next.name = "Please enter your name.";
     }
@@ -72,24 +77,23 @@ export function ContactInquiryForm() {
       <div
         role="status"
         aria-live="polite"
-        className="border border-white/20 bg-[#060A14]/75 backdrop-blur-md p-8 sm:p-10 space-y-5 shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
+        className="border border-[#0B1628]/18 bg-white/88 backdrop-blur-md p-8 sm:p-10 space-y-5 shadow-[0_22px_54px_rgba(11,22,40,0.09)]"
       >
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/55">
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#475569]">
           Email Draft Ready · {category}
         </p>
-        <h2 className="font-serif-display text-3xl text-white">
+        <h2 className="font-serif-display text-3xl text-[#0B1628]">
           Thank you, {name.trim()}.
         </h2>
-        <p className="text-sm text-white/75 leading-relaxed max-w-lg">
+        <p className="text-sm text-[#334155] leading-relaxed max-w-lg">
           Your email draft is addressed directly to{" "}
-          <strong className="text-white">{selectedRecipient.name}</strong> (
-          {selectedRecipient.email}). If your email app did not open
-          automatically, use the button below.
+          <strong className="text-[#0B1628]">{selectedRecipient.name}</strong>.
+          If your email app did not open automatically, use the button below.
         </p>
         <div className="flex flex-wrap items-center gap-5 pt-2">
           <a
             href={buildMailtoHref()}
-            className="focus-ring inline-flex items-center justify-center rounded-full border border-white bg-white px-7 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#05080F] hover:bg-transparent hover:text-white transition-colors"
+            className="focus-ring inline-flex items-center justify-center rounded-full border border-[#0B1628] bg-[#0B1628] px-7 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-transparent hover:text-[#0B1628] transition-colors"
           >
             Open Email Draft ↗
           </a>
@@ -99,7 +103,7 @@ export function ContactInquiryForm() {
               setSubmitted(false);
               setMessage("");
             }}
-            className="focus-ring inline-flex items-center gap-2 border-b border-white pb-1 text-xs font-semibold uppercase tracking-[0.18em] text-white hover:text-white/75 cursor-pointer"
+            className="focus-ring inline-flex items-center gap-2 border-b border-[#0B1628] pb-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#0B1628] hover:text-[#475569] cursor-pointer"
           >
             Edit Message →
           </button>
@@ -109,16 +113,16 @@ export function ContactInquiryForm() {
   }
 
   const inputClasses =
-    "w-full border-0 border-b border-white/25 bg-transparent px-0 py-3 text-sm text-white placeholder:text-white/35 focus:border-white focus:outline-none transition-colors";
+    "w-full border-0 border-b border-[#0B1628]/25 bg-transparent px-0 py-3 text-sm text-[#0B1628] placeholder:text-[#64748B] focus:border-[#0B1628] focus:outline-none transition-colors";
 
   return (
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-8 border border-white/15 bg-[#060A14]/70 backdrop-blur-md p-7 sm:p-10 shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
+      className="space-y-8 border border-[#0B1628]/15 bg-white/86 backdrop-blur-md p-7 sm:p-10 shadow-[0_22px_54px_rgba(11,22,40,0.09)]"
     >
       <div>
-        <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-white/55 mb-3">
+        <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#475569] mb-3">
           How Can We Help?
         </span>
         <div className="flex flex-wrap gap-2.5">
@@ -132,8 +136,8 @@ export function ContactInquiryForm() {
                 onClick={() => setCategory(item)}
                 className={`focus-ring rounded-full border px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   active
-                    ? "border-white bg-white text-[#05080F]"
-                    : "border-white/20 bg-transparent text-white/75 hover:border-white/55 hover:text-white"
+                    ? "border-[#0B1628] bg-[#0B1628] text-white"
+                    : "border-[#0B1628]/20 bg-white/60 text-[#334155] hover:border-[#0B1628]/60 hover:text-[#0B1628]"
                 }`}
               >
                 {item}
@@ -146,33 +150,41 @@ export function ContactInquiryForm() {
       <div>
         <label
           htmlFor="jj-recipient"
-          className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-white/65 mb-2"
+          className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#475569] mb-2"
         >
-          Direct Recipient
+          Choose your recipient *
         </label>
         <select
           id="jj-recipient"
           value={recipientEmail}
           onChange={(e) => setRecipientEmail(e.target.value)}
-          className="w-full border border-white/20 bg-[#080D18] px-4 py-3 text-sm text-white focus:border-white focus:outline-none transition-colors cursor-pointer"
+          className="w-full border border-[#0B1628]/20 bg-white/95 px-4 py-3 text-sm text-[#0B1628] focus:border-[#0B1628] focus:outline-none transition-colors cursor-pointer"
         >
+          <option value="" disabled>
+            Choose your recipient
+          </option>
           {ALL_TEAM_CONTACTS.map((member) => (
             <option
               key={member.email}
               value={member.email}
-              className="bg-[#080D18] text-white"
+              className="bg-white text-[#0B1628]"
             >
-              {member.name} — {member.role} ({member.email})
+              {member.name}
             </option>
           ))}
         </select>
+        {errors.recipient && (
+          <p className="mt-1.5 text-xs text-red-600" role="alert">
+            {errors.recipient}
+          </p>
+        )}
       </div>
 
       <div className="grid gap-8 sm:grid-cols-2">
         <div>
           <label
             htmlFor="jj-name"
-            className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-white/65 mb-1"
+            className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#475569] mb-1"
           >
             Full Name *
           </label>
@@ -185,7 +197,7 @@ export function ContactInquiryForm() {
             className={inputClasses}
           />
           {errors.name && (
-            <p className="mt-1.5 text-xs text-red-400" role="alert">
+            <p className="mt-1.5 text-xs text-red-600" role="alert">
               {errors.name}
             </p>
           )}
@@ -194,7 +206,7 @@ export function ContactInquiryForm() {
         <div>
           <label
             htmlFor="jj-phone"
-            className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-white/65 mb-1"
+            className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#475569] mb-1"
           >
             Phone Number
           </label>
@@ -212,7 +224,7 @@ export function ContactInquiryForm() {
       <div>
         <label
           htmlFor="jj-email"
-          className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-white/65 mb-1"
+          className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#475569] mb-1"
         >
           Your Email Address *
         </label>
@@ -225,7 +237,7 @@ export function ContactInquiryForm() {
           className={inputClasses}
         />
         {errors.email && (
-          <p className="mt-1.5 text-xs text-red-400" role="alert">
+          <p className="mt-1.5 text-xs text-red-600" role="alert">
             {errors.email}
           </p>
         )}
@@ -234,7 +246,7 @@ export function ContactInquiryForm() {
       <div>
         <label
           htmlFor="jj-message"
-          className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-white/65 mb-1"
+          className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#475569] mb-1"
         >
           Details *
         </label>
@@ -247,22 +259,21 @@ export function ContactInquiryForm() {
           className={inputClasses}
         />
         {errors.message && (
-          <p className="mt-1.5 text-xs text-red-400" role="alert">
+          <p className="mt-1.5 text-xs text-red-600" role="alert">
             {errors.message}
           </p>
         )}
       </div>
 
-      <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
+      <div className="pt-2">
         <button
           type="submit"
-          className="focus-ring rounded-full border border-white bg-white px-8 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#05080F] hover:bg-transparent hover:text-white transition-colors cursor-pointer"
+          className="focus-ring rounded-full border border-[#0B1628] bg-[#0B1628] px-8 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-transparent hover:text-[#0B1628] transition-colors cursor-pointer"
         >
-          Email {selectedRecipient.name.split(" ")[0]} →
+          {recipientEmail
+            ? `Email ${selectedRecipient.name.split(" ")[0]} →`
+            : "Send Message →"}
         </button>
-        <span className="text-xs text-white/55">
-          Direct to {selectedRecipient.email}
-        </span>
       </div>
     </form>
   );

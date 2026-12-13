@@ -52,8 +52,10 @@ export default function RootLayout({
       className={`${cormorant.variable} ${jakarta.variable} antialiased`}
     >
       <body
-        className={`min-h-screen text-[#F8F7F4] font-sans ${
-          siteVersion === "concept2" ? "bg-[#0B192C]" : "bg-[#05080F]"
+        className={`min-h-screen font-sans ${
+          siteVersion === "concept2"
+            ? "bg-[#0B192C] text-[#F8F7F4]"
+            : "bg-[#F7F9FC] text-[#0B1628]"
         }`}
       >
         <SmoothScrollProvider>

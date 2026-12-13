@@ -16,7 +16,7 @@ export default function HomePage() {
   }
 
   return (
-    <main className="bg-[#05080F]">
+    <main className="bg-[#F7F9FC] text-[#0B1628]">
       <NightLandingExperience />
     </main>
   );
