@@ -4,38 +4,39 @@ import { InstitutionalPageShell } from "@/components/institutional/Institutional
 
 export const metadata: Metadata = {
   title: "Real Estate | J&J Equity Group",
-  description: "Direct real estate investment mandate and acquisition criteria at J&J Equity Group.",
+  description:
+    "Helping first-time home buyers in the state of Texas get approved with $0 down through J&J Equity Group.",
 };
 
 const FOCUS_AREAS = [
   {
     code: "01",
-    title: "Commercial & Mixed-Use",
+    title: "$0 Down Approval Pathway",
     detail:
-      "Acquisitions of retail, office, hospitality, and mixed-use properties positioned in resilient urban and coastal corridors.",
+      "We help qualifying first-time home buyers in Texas get approved with $0 down—removing the traditional upfront down-payment hurdle to homeownership.",
   },
   {
     code: "02",
-    title: "Residential & Multifamily",
+    title: "Statewide Texas Coverage",
     detail:
-      "Direct investments in residential portfolios and multifamily communities with clear long-term fundamentals.",
+      "Dedicated support for first-time buyers looking to purchase their first home anywhere across the state of Texas.",
   },
   {
     code: "03",
-    title: "Complex & Transitional Assets",
+    title: "Direct Partner Guidance",
     detail:
-      "Flexible principal capital for special situations, partnership restructurings, and complex title or ownership transitions.",
+      "Work directly with James Jones IV and our Senior Partners via email or phone for straightforward, responsive guidance from initial inquiry through approval.",
   },
 ] as const;
 
 export default function RealEstatePage() {
   return (
     <InstitutionalPageShell
-      eyebrow="Real Estate"
-      title="Direct Real Estate Investments."
-      lead="We acquire residential, commercial, and transitional real estate directly using internal capital—prioritizing transparent underwriting and predictable closings."
+      eyebrow="Real Estate · Texas"
+      title="First-Time Home Buyers in Texas."
+      lead="We help first-time home buyers across the state of Texas get approved with $0 down—making homeownership accessible with direct, transparent support."
       backgroundImage="/images/pages/real-estate-bg.png"
-      backgroundAlt="Modern illuminated waterfront architectural tower at night"
+      backgroundAlt="Modern architectural residential tower"
     >
       <section data-reveal-stagger="" className="grid gap-6 md:grid-cols-3">
         {FOCUS_AREAS.map((area) => (
@@ -62,45 +63,46 @@ export default function RealEstatePage() {
       >
         <div className="lg:col-span-5 space-y-3">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/60">
-            What We Look For
+            Program Overview
           </p>
           <h2 className="font-serif-display text-3xl sm:text-4xl font-normal text-white">
-            Investment Criteria
+            Texas $0 Down Home Approval
           </h2>
         </div>
 
         <div className="lg:col-span-7 divide-y divide-white/15 text-sm text-white/80">
           <div className="py-4 flex justify-between gap-6">
             <span className="uppercase tracking-[0.14em] text-white/55 text-xs">
-              Capital Source
+              Eligible Buyers
             </span>
             <span className="text-right text-white">
-              Internal Balance Sheet
+              First-Time Home Buyers
             </span>
           </div>
           <div className="py-4 flex justify-between gap-6">
             <span className="uppercase tracking-[0.14em] text-white/55 text-xs">
-              Target Transaction Size
+              Down Payment Option
             </span>
-            <span className="text-right text-white">
-              $[X]M – $[XX]M (Placeholder)
-            </span>
-          </div>
-          <div className="py-4 flex justify-between gap-6">
-            <span className="uppercase tracking-[0.14em] text-white/55 text-xs">
-              Structures
-            </span>
-            <span className="text-right text-white">
-              Direct Acquisitions, Joint Ventures &amp; Recapitalizations
+            <span className="text-right text-white font-semibold">
+              $0 Down Approval
             </span>
           </div>
           <div className="py-4 flex justify-between gap-6">
             <span className="uppercase tracking-[0.14em] text-white/55 text-xs">
-              Geography
+              Service Area
             </span>
-            <span className="text-right text-white">
-              Target U.S. Markets (Client Details Pending)
+            <span className="text-right text-white">State of Texas</span>
+          </div>
+          <div className="py-4 flex justify-between gap-6">
+            <span className="uppercase tracking-[0.14em] text-white/55 text-xs">
+              Direct Contact
             </span>
+            <a
+              href="mailto:james@jandjequitygroup.com"
+              className="text-right text-white hover:text-white/75 transition-colors"
+            >
+              james@jandjequitygroup.com
+            </a>
           </div>
         </div>
       </section>
@@ -111,10 +113,10 @@ export default function RealEstatePage() {
       >
         <div className="space-y-1.5">
           <h2 className="font-serif-display text-2xl sm:text-4xl text-white">
-            Have an opportunity to discuss?
+            Buying your first home in Texas?
           </h2>
           <p className="text-sm text-white/70">
-            Connect directly with our real estate team in confidence.
+            Reach out to our team to learn how to get approved with $0 down.
           </p>
         </div>
         <Link

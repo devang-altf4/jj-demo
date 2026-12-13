@@ -160,15 +160,20 @@ export function NightLandingExperience() {
           />
         )}
 
-        {/* Subtle ambient vignette that deepens softly as you arrive over the circular platform */}
+        {/* Subtle ambient vignette: stays airy over sunlit daytime Miami skyline, softly frames the rooftop dial on arrival */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 transition-opacity duration-700"
           style={{
             background:
-              "radial-gradient(circle at 50% 50%, rgba(5,8,15,0) 34%, rgba(4,7,14,0.48) 100%)",
-            opacity: 0.35 + pieReveal * 0.65,
+              "radial-gradient(circle at 50% 50%, rgba(5,8,15,0) 36%, rgba(4,7,14,0.42) 100%)",
+            opacity: 0.14 + pieReveal * 0.55,
           }}
+        />
+        {/* Subtle bottom edge gradient so white Scroll Cue & CTA tagline stay razor-readable over sunlit bay water */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#04070D]/65 via-[#04070D]/22 to-transparent"
         />
       </div>
 

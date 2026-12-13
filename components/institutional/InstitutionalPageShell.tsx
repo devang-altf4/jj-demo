@@ -127,8 +127,8 @@ export function InstitutionalPageShell({
               y: 0,
               autoAlpha: 1,
               scale: 1,
-              duration: 0.8,
-              stagger: 0.1,
+              duration: 0.72,
+              stagger: Math.min(0.1, 0.42 / Math.max(1, items.length)),
               ease: "power3.out",
               clearProps: "transform",
               scrollTrigger: {
@@ -182,11 +182,11 @@ export function InstitutionalPageShell({
         />
       </div>
 
-      {/* FULL-PAGE FIXED IMMERSIVE NIGHT ARCHITECTURAL BACKGROUND WITH SCROLL PARALLAX */}
+      {/* FULL-PAGE FIXED IMMERSIVE DAYTIME ARCHITECTURAL BACKGROUND WITH SCROLL PARALLAX */}
       {backgroundImage && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#05080F]"
+          className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0B1624]"
         >
           <div
             ref={bgLayerRef}
@@ -198,23 +198,23 @@ export function InstitutionalPageShell({
               fill
               priority
               sizes="100vw"
-              className="object-cover object-center opacity-85"
+              className="object-cover object-center opacity-100"
             />
           </div>
 
-          {/* Balanced cinematic nocturnal veil: keeps the full architectural photo vivid & unmistakable while ensuring razor-sharp white text */}
+          {/* Balanced coastal daylight editorial scrim: preserves bright sunlit architecture clearly while keeping white hero typography effortlessly legible */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, rgba(5,8,15,0.52) 0%, rgba(5,8,15,0.28) 38%, rgba(5,8,15,0.58) 78%, rgba(5,8,15,0.82) 100%)",
+                "linear-gradient(180deg, rgba(6,12,22,0.56) 0%, rgba(6,12,22,0.34) 36%, rgba(6,12,22,0.44) 74%, rgba(6,12,22,0.68) 100%)",
             }}
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                "radial-gradient(circle at 75% 28%, rgba(5,8,15,0.08) 0%, rgba(5,8,15,0.58) 100%)",
+                "radial-gradient(circle at 78% 26%, rgba(6,12,22,0.06) 0%, rgba(6,12,22,0.52) 100%)",
             }}
           />
         </div>
@@ -284,8 +284,8 @@ export function InstitutionalPageShell({
               <BrandLogo className="h-6 w-auto" />
             </Link>
             <p className="text-xs text-white/55">
-              J&amp;J Equity Group · Office address details pending client
-              confirmation.
+              J&amp;J Equity Group · Servicing athletes &amp; companies from any
+              state, any country.
             </p>
           </div>
 

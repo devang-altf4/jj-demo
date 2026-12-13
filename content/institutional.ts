@@ -13,16 +13,130 @@ export interface RooftopNavSlice {
   tagline: string;
 }
 
+export interface TeamMember {
+  name: string;
+  role: string;
+  email: string;
+  initials: string;
+  linkedin?: string;
+}
+
 export const NIGHT_MEDIA = {
-  frameFolder: "/frames/miami-night-hd2",
+  frameFolder: "/frames/miami-day-hd",
   frameCount: 120,
-  mobileFrameFolder: "/frames/miami-night-mobile-hd",
+  mobileFrameFolder: "/frames/miami-day-mobile-hd",
   mobileFrameCount: 96,
-  rooftopStill: "/media/miami-night-rooftop.webp",
+  rooftopStill: "/media/miami-day-rooftop.webp",
   nightZoomMp4: "/media/miami-night-zoom.mp4",
   handshakeLoop: "/media/kaseya-handshake.mp4",
   handshakePoster: "/media/kaseya-handshake-poster.webp",
 } as const;
+
+export const FOUNDER: TeamMember = {
+  name: "James Jones IV",
+  role: "Founder",
+  email: "james@jandjequitygroup.com",
+  initials: "JJ",
+  linkedin: "https://www.linkedin.com/in/james-jones-iv-047629199",
+};
+
+export const SENIOR_PARTNERS: readonly TeamMember[] = [
+  {
+    name: "Tahj Faulk",
+    role: "Senior Partner",
+    email: "tahj@jandjequitygroup.com",
+    initials: "TF",
+  },
+  {
+    name: "Deon Silas",
+    role: "Senior Partner",
+    email: "deon@jandjequitygroup.com",
+    initials: "DS",
+  },
+  {
+    name: "Antonio Long",
+    role: "Senior Partner",
+    email: "antonio@jandjequitygroup.com",
+    initials: "AL",
+  },
+  {
+    name: "Judah Long",
+    role: "Senior Partner",
+    email: "judah@jandjequitygroup.com",
+    initials: "JL",
+  },
+  {
+    name: "Alyssa Dickson",
+    role: "Senior Partner",
+    email: "alyssa@jandjequitygroup.com",
+    initials: "AD",
+  },
+  {
+    name: "Jordan Anderson",
+    role: "Senior Partner",
+    email: "jordan@jandjequitygroup.com",
+    initials: "JA",
+  },
+  {
+    name: "Joshua Johnson",
+    role: "Senior Partner",
+    email: "joshua@jandjequitygroup.com",
+    initials: "JJ",
+  },
+  {
+    name: "Jaykwon Walton",
+    role: "Senior Partner",
+    email: "jaykwon@jandjequitygroup.com",
+    initials: "JW",
+  },
+  {
+    name: "Desmond Perry",
+    role: "Senior Partner",
+    email: "desmond@jandjequitygroup.com",
+    initials: "DP",
+  },
+  {
+    name: "Keenan Cruz",
+    role: "Senior Partner",
+    email: "keenan@jandjequitygroup.com",
+    initials: "KC",
+  },
+  {
+    name: "Kevin Pazmino",
+    role: "Senior Partner",
+    email: "kevin@jandjequitygroup.com",
+    initials: "KP",
+  },
+  {
+    name: "Korbin Long",
+    role: "Senior Partner",
+    email: "korbin@jandjequitygroup.com",
+    initials: "KL",
+  },
+  {
+    name: "Molly Floyd",
+    role: "Senior Partner",
+    email: "molly@jandjequitygroup.com",
+    initials: "MF",
+  },
+  {
+    name: "Nebiy Desta",
+    role: "Senior Partner",
+    email: "nebiy@jandjequitygroup.com",
+    initials: "ND",
+  },
+  {
+    name: "Corey Jones",
+    role: "Senior Partner",
+    email: "corey@jandjequitygroup.com",
+    initials: "CJ",
+  },
+] as const;
+
+export const ALL_TEAM_CONTACTS: readonly TeamMember[] = [
+  FOUNDER,
+  ...SENIOR_PARTNERS,
+];
 
 export const ROOFTOP_SLICES: readonly RooftopNavSlice[] = [
   {
@@ -30,35 +144,35 @@ export const ROOFTOP_SLICES: readonly RooftopNavSlice[] = [
     code: "01",
     label: "Portfolio",
     href: "/portfolio",
-    tagline: "Managed investments & representative transactions",
+    tagline: "$5.3B+ in Google Ads antitrust claims & $530M+ in NIL settlements",
   },
   {
     id: "real-estate",
     code: "02",
     label: "Real Estate",
     href: "/real-estate",
-    tagline: "Direct residential & commercial acquisitions",
+    tagline: "Helping first-time home buyers in Texas get approved with $0 down",
   },
   {
     id: "settlements",
     code: "03",
     label: "Settlements",
     href: "/settlements",
-    tagline: "Court-approved structured settlement acquisitions",
+    tagline: "Google Ads antitrust claim acquisitions & Power 5 athlete NIL payouts",
   },
   {
     id: "careers",
     code: "04",
     label: "Careers",
     href: "/careers",
-    tagline: "Join our investment & operations team",
+    tagline: "Join our acquisitions, partnerships & advisory team",
   },
   {
     id: "about",
     code: "05",
     label: "About",
     href: "/about",
-    tagline: "Who we are, our approach & leadership",
+    tagline: "Our mission, Founder James Jones IV & Senior Partners",
   },
 ] as const;
 
@@ -73,32 +187,32 @@ export const INSTITUTIONAL_NAV = [
 
 export const PORTFOLIO_KEY_METRICS = [
   {
-    value: "[XX]+",
-    label: "Portfolio Companies & Assets",
-    note: "Editable firm figure",
+    value: "$5.3B+",
+    label: "Google Ads Antitrust Claims",
+    note: "Purchased within the last 7 months",
   },
   {
-    value: "$[X.X]B",
-    label: "Assets Under Management",
-    note: "Editable firm figure",
+    value: "$530M+",
+    label: "Athlete NIL Settlements",
+    note: "Power 5 claims purchased across 2015–2025 seasons",
   },
   {
-    value: "[XXX]+",
-    label: "Transactions Completed",
-    note: "Editable firm figure",
+    value: "$0 Down",
+    label: "Texas Home Buyer Approval",
+    note: "Dedicated first-time home buyer pathway in Texas",
   },
   {
-    value: "$[XX]B",
-    label: "Aggregate Enterprise Value",
-    note: "Editable firm figure",
+    value: "Global",
+    label: "Worldwide Servicing",
+    note: "Athletes & companies from any state, any country",
   },
 ] as const;
 
 export type PortfolioSector =
   | "all"
-  | "real-estate"
-  | "settlements"
-  | "special-situations";
+  | "google-ads"
+  | "athlete-nil"
+  | "real-estate";
 
 export interface PortfolioEntry {
   id: string;
@@ -108,174 +222,126 @@ export interface PortfolioEntry {
   status: string;
   scale: string;
   summary: string;
-  partnerQuote: string;
-  partnerAttribution: string;
+  eligibilityHighlight: string;
+  coverage: string;
 }
 
 export const PORTFOLIO_ENTRIES: readonly PortfolioEntry[] = [
   {
-    id: "entry-01",
+    id: "entry-google-ads",
+    sector: "google-ads",
+    sectorLabel: "Google Ads Antitrust",
+    name: "Google Ads Antitrust Claim Acquisitions",
+    status: "Primary Focus",
+    scale: "$5.3B+",
+    summary:
+      "We directly purchase qualifying Google Ads antitrust claims from businesses and advertisers affected by supracompetitive search and display ad pricing—helping companies sell their claims and receive capital now rather than waiting years for final litigation outcomes.",
+    eligibilityHighlight:
+      "Businesses & companies with qualifying Google Ads spend seeking immediate claim monetization.",
+    coverage: "Any state, any country",
+  },
+  {
+    id: "entry-athlete-nil",
+    sector: "athlete-nil",
+    sectorLabel: "Athlete NIL Settlements",
+    name: "Power 5 College Athlete NIL Claim Buyouts",
+    status: "Active Mandate",
+    scale: "$530M+",
+    summary:
+      "If a college athlete attended a Power 5 school at any point from the 2015–2016 season through the 2024–2025 season, a settlement claim has been filed on their behalf. We purchase qualifying claims directly so athletes can get paid today instead of waiting 10–20 years.",
+    eligibilityHighlight:
+      "Power 5 college athletes across the 2015–2016 through 2024–2025 athletic seasons.",
+    coverage: "Any state, any country",
+  },
+  {
+    id: "entry-texas-homes",
     sector: "real-estate",
-    sectorLabel: "Real Estate",
-    name: "[Commercial Mixed-Use Asset — Client Name Pending]",
-    status: "Active Holding",
-    scale: "$[XX]M",
+    sectorLabel: "Texas Real Estate",
+    name: "Texas First-Time Home Buyer $0 Down Program",
+    status: "Active Program",
+    scale: "$0 Down",
     summary:
-      "Direct acquisition of an institutional commercial property executed with internal capital and streamlined due diligence.",
-    partnerQuote:
-      "“[Client testimonial placeholder — certainty of execution and direct principal communication throughout closing.]”",
-    partnerAttribution: "[Partner / Seller Title, Organization]",
-  },
-  {
-    id: "entry-02",
-    sector: "settlements",
-    sectorLabel: "Settlements",
-    name: "[Structured Annuity Portfolio — Mandate Placeholder]",
-    status: "Completed",
-    scale: "$[XX]M",
-    summary:
-      "Acquisition of long-dated periodic settlement obligations executed under full state judicial review and statutory compliance.",
-    partnerQuote:
-      "“[Client testimonial placeholder — transparent documentation and seamless coordination through court approval.]”",
-    partnerAttribution: "[Counsel / Representative Title]",
-  },
-  {
-    id: "entry-03",
-    sector: "real-estate",
-    sectorLabel: "Real Estate",
-    name: "[Multifamily Residential Portfolio — Placeholder]",
-    status: "Realized",
-    scale: "$[XX]M",
-    summary:
-      "Strategic acquisition and operational repositioning of residential holdings across target metropolitan corridors.",
-    partnerQuote:
-      "“[Client testimonial placeholder — disciplined institutional partner focused on long-term asset value.]”",
-    partnerAttribution: "[Operating Partner Title]",
-  },
-  {
-    id: "entry-04",
-    sector: "special-situations",
-    sectorLabel: "Special Situations",
-    name: "[Structured Equity & Liquidity Mandate — Placeholder]",
-    status: "Active Holding",
-    scale: "$[XX]M",
-    summary:
-      "Tailored capital structure addressing complex ownership transitions and multi-party liquidity requirements.",
-    partnerQuote:
-      "“[Client testimonial placeholder — creative structuring where conventional financing fell short.]”",
-    partnerAttribution: "[Advisor / Principal Title]",
+      "We help first-time home buyers across the state of Texas navigate approval and step into homeownership with $0 down—removing the upfront down-payment barrier through direct, hands-on guidance.",
+    eligibilityHighlight:
+      "First-time home buyers purchasing a primary residence in the state of Texas.",
+    coverage: "State of Texas",
   },
 ] as const;
 
 export const APPROACH_PILLARS = [
   {
     code: "01",
-    title: "Principal Alignment",
+    title: "Google Ads Antitrust Claims",
     description:
-      "We invest our own capital with a long-term institutional perspective, aligning decision-making directly with counterparties and partners.",
+      "Our primary focus is acquiring Google Ads antitrust claims directly—helping business owners and companies worldwide turn pending antitrust claims into immediate capital without waiting through years of appeals and arbitration.",
   },
   {
     code: "02",
-    title: "Disciplined Underwriting",
+    title: "Power 5 Athlete NIL Payouts",
     description:
-      "Every transaction undergoes thorough legal, structural, and financial review designed to preserve clarity and certainty from initial dialogue through closing.",
+      "College athletes who attended a Power 5 school from the 2015–2016 season through the 2024–2025 season have claims filed on their behalf. We help athletes get paid now instead of waiting 10–20 years.",
   },
   {
     code: "03",
-    title: "Confidential Execution",
+    title: "Texas $0 Down Home Buyers",
     description:
-      "We operate discreetly on complex real estate, structured settlement, and special situation mandates that require experienced principal judgment.",
-  },
-] as const;
-
-export const LEADERSHIP_PLACEHOLDERS = [
-  {
-    name: "[Executive Name]",
-    role: "Managing Partner",
-    bio: "[Brief biography placeholder detailing leadership experience across acquisitions, investments, and strategy.]",
-  },
-  {
-    name: "[Executive Name]",
-    role: "Partner, Investments",
-    bio: "[Brief biography placeholder covering real estate underwriting, portfolio management, and transaction execution.]",
-  },
-  {
-    name: "[Executive Name]",
-    role: "Managing Director, Structured Assets",
-    bio: "[Brief biography placeholder covering structured settlement operations, compliance, and counterparty relations.]",
-  },
-  {
-    name: "[Executive Name]",
-    role: "Director, Operations & Legal",
-    bio: "[Brief biography placeholder covering regulatory oversight, judicial review coordination, and firm administration.]",
+      "We guide first-time home buyers across the state of Texas through approval with $0 down, pairing clear communication with direct partner support.",
   },
 ] as const;
 
 export const CAREER_OPENINGS = [
   {
     id: "role-01",
-    title: "Investment Associate — Real Estate",
-    department: "Investments",
-    location: "[Office Location Pending]",
+    title: "Claims Acquisition Partner — Google Ads Antitrust",
+    department: "Antitrust Claims",
+    location: "Nationwide / Global Coverage",
     summary:
-      "Support underwriting, market analysis, due diligence, and transaction execution across direct property acquisitions.",
+      "Connect directly with business owners and corporate advertisers worldwide to review qualifying Google Ads antitrust claims and guide seamless claim acquisitions.",
   },
   {
     id: "role-02",
-    title: "Analyst — Structured Assets",
-    department: "Settlements",
-    location: "[Office Location Pending]",
+    title: "Athlete Relations Partner — Power 5 NIL Settlements",
+    department: "Athlete Settlements",
+    location: "Nationwide / Global Coverage",
     summary:
-      "Evaluate periodic payment structures, coordinate documentation, and support counterparties through judicial approval workflows.",
+      "Support former and current Power 5 college athletes (2015–2016 through 2024–2025 seasons) seeking immediate liquidity on their filed NIL settlement claims.",
   },
   {
     id: "role-03",
-    title: "Operations & Compliance Coordinator",
-    department: "Operations",
-    location: "[Office Location Pending]",
+    title: "First-Time Home Buyer Specialist — Texas",
+    department: "Real Estate",
+    location: "State of Texas",
     summary:
-      "Manage closing checklists, statutory filings, and institutional reporting across active firm mandates.",
+      "Guide first-time home buyers throughout Texas through $0 down approval pathways with responsive, straightforward execution.",
   },
 ] as const;
 
 export const INSIGHTS_ARTICLES = [
   {
-    id: "insight-01",
-    category: "Market Perspective",
-    date: "[Month Year]",
-    title: "[Institutional Perspective Headline — Direct Real Estate Capital]",
+    id: "insight-google-ads",
+    category: "Google Ads Antitrust",
+    date: "Antitrust Claim Brief",
+    title:
+      "Google Ads Antitrust Claims: How Businesses Convert Pending Recovery Into Immediate Capital",
     excerpt:
-      "An overview of how flexible principal capital navigates shifting interest-rate environments and institutional transaction timelines.",
+      "Following landmark federal antitrust rulings establishing Google's unlawful monopolies in search and display advertising, affected advertisers face years of individual arbitration and appellate proceedings. Selling a qualifying claim lets business owners realize value today without waiting on prolonged court timelines.",
   },
   {
-    id: "insight-02",
-    category: "Firm Announcement",
-    date: "[Month Year]",
-    title: "[Transaction Announcement — Representative Portfolio Update]",
+    id: "insight-nil-athletes",
+    category: "Athlete NIL Settlements",
+    date: "Power 5 Eligibility Guide",
+    title:
+      "Power 5 Athletes (2015–2016 to 2024–2025): Getting Paid Now Instead of Waiting 10–20 Years",
     excerpt:
-      "Placeholder for official firm press releases, completed mandate announcements, and strategic partnership milestones.",
+      "Retroactive NIL settlement payouts for Power 5 athletes are structured across multi-year schedules and face appellate stays. J&J Equity Group has purchased over $530M in NIL settlements so eligible athletes from any state or country can access their payout directly.",
   },
   {
-    id: "insight-03",
-    category: "Regulatory Brief",
-    date: "[Month Year]",
-    title: "[Structured Settlement Transfers & Judicial Compliance Overview]",
+    id: "insight-texas-homebuyers",
+    category: "Texas Real Estate",
+    date: "Homeownership Overview",
+    title:
+      "Stepping Into Homeownership: Helping First-Time Buyers in Texas Get Approved With $0 Down",
     excerpt:
-      "Key governance standards under state Structured Settlement Protection Acts (SSPAs) and federal IRC §5891 guidelines.",
-  },
-] as const;
-
-export const OFFICE_LOCATIONS_PLACEHOLDER = [
-  {
-    city: "[Primary Office City]",
-    label: "Headquarters",
-    address: "[Street Address, Suite — Pending Client Confirmation]",
-    phone: "[XXX-XXX-XXXX]",
-  },
-  {
-    city: "[Regional Office / Coverage]",
-    label: "Regional Presence",
-    address: "[Additional Office or National Coverage Details — Pending]",
-    phone: "[XXX-XXX-XXXX]",
+      "Saving for a traditional down payment remains the single largest obstacle for first-time buyers. Our dedicated Texas program focuses on helping qualified first-time buyers across the state secure approval with $0 down.",
   },
 ] as const;

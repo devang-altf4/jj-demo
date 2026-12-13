@@ -1,19 +1,19 @@
 /**
- * Shared 1:1 geometric calibration between the 1920x1080 night aerial frame
- * (public/frames/miami-night-hd2/frame_120.webp) and the circular rooftop pie overlay.
+ * Shared 1:1 geometric calibration between the 1920x1080 daytime aerial frame
+ * (public/frames/miami-day-hd/frame_120.webp) and the circular rooftop pie overlay.
  *
- * Verified measurements on miami-night-hd2/frame_120.webp (1920x1080):
- * - Bright white LED ring center: (961.75, 545.75) -> (0.5009, 0.5053)
- * - Bright white LED ring radii: left=336.8px, right=336.8px, top=341.8px, bot=341.8px
- * - Midline LED circumference fraction of frame height: 676 / 1080 = 0.626
+ * Verified measurements on miami-day-hd/frame_120.webp (1920x1080):
+ * - Circular dome center: (962.5, 542.5) -> (0.5013, 0.5023)
+ * - Inner silver dome: 548x551px (0.509 * H); dark perimeter ring: 565x565px (0.523 * H)
+ * - Outer white architectural rim: 598px (0.554 * H); full roof platform: ~622px (0.576 * H)
  */
 export const NIGHT_FRAME_W = 1920;
 export const NIGHT_FRAME_H = 1080;
-export const ROOF_CENTER_X_NORM = 0.5005;
-export const ROOF_CENTER_Y_NORM = 0.5045;
-export const ROOF_OUTER_DIAM_FRACTION_H = 0.642;
-/** Covers the building's full glowing white LED circumference uniformly 360° */
-export const ROOF_PIE_DIAM_FRACTION_H = 0.638;
+export const ROOF_CENTER_X_NORM = 0.5013;
+export const ROOF_CENTER_Y_NORM = 0.5023;
+export const ROOF_OUTER_DIAM_FRACTION_H = 0.576;
+/** Covers the stadium roof's crisp outer circular perimeter uniformly 360° */
+export const ROOF_PIE_DIAM_FRACTION_H = 0.562;
 
 export interface NightStageRect {
   dx: number;

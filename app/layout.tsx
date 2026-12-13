@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   description:
     siteVersion === "concept2"
       ? "J&J Equity Group — Converting future periodic structured settlement payments into accessible lump-sum capital on your timeline."
-      : "J&J Equity Group — Real estate investments, structured settlements, and institutional capital solutions.",
+      : "J&J Equity Group — Purchasing Google Ads antitrust claims ($5.3B+) and Power 5 college athlete NIL settlements ($530M+) worldwide, plus $0 down approvals for first-time home buyers in Texas.",
 };
 
 export default function RootLayout({

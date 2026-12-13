@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InstitutionalPageShell } from "@/components/institutional/InstitutionalPageShell";
-import { CAREER_OPENINGS } from "@/content/institutional";
+import { CAREER_OPENINGS, FOUNDER } from "@/content/institutional";
 
 export const metadata: Metadata = {
   title: "Careers | J&J Equity Group",
-  description: "Careers and open roles at J&J Equity Group.",
+  description:
+    "Join J&J Equity Group across Google Ads antitrust claim acquisitions, Power 5 athlete NIL settlements, and Texas first-time home buyer advisory.",
 };
 
 export default function CareersPage() {
@@ -13,9 +14,9 @@ export default function CareersPage() {
     <InstitutionalPageShell
       eyebrow="Careers"
       title="Build Your Career With Us."
-      lead="We look for analytical, entrepreneurial professionals who value intellectual rigor, discretion, and direct ownership over complex transactions."
+      lead="We look for driven, high-integrity partners ready to work directly with business owners, college athletes, and first-time home buyers."
       backgroundImage="/images/pages/careers-bg.png"
-      backgroundAlt="Executive architectural terrace overlooking night city lights"
+      backgroundAlt="Executive architectural terrace overlooking city skyline"
     >
       <section className="space-y-8">
         <div
@@ -24,15 +25,18 @@ export default function CareersPage() {
         >
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-white/70 [text-shadow:0_2px_10px_rgba(0,0,0,0.85)]">
-              Open Positions
+              Opportunities
             </p>
             <h2 className="mt-2 font-serif-display text-3xl sm:text-5xl font-normal text-white [text-shadow:0_4px_20px_rgba(0,0,0,0.85)]">
-              Current Opportunities
+              Growing Our Team
             </h2>
           </div>
-          <p className="text-xs text-white/60">
-            Placeholder roles ready for firm updates.
-          </p>
+          <a
+            href={`mailto:${FOUNDER.email}?subject=Careers%20at%20J%26J%20Equity%20Group`}
+            className="text-xs text-white/75 hover:text-white transition-colors"
+          >
+            Direct inquiries: {FOUNDER.email} ↗
+          </a>
         </div>
 
         <div data-reveal-stagger="" className="space-y-5">
