@@ -16,7 +16,11 @@ export default function HomePage() {
   }
 
   return (
-    <main className="bg-[#F7F9FC] text-[#0B1628]">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="bg-[#F7F9FC] text-[#0B1628] focus:outline-none"
+    >
       <NightLandingExperience />
     </main>
   );

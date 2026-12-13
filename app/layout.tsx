@@ -4,6 +4,7 @@ import "./globals.css";
 import { SmoothScrollProvider } from "@/components/layout/SmoothScrollProvider";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { SiteEntryPreloader } from "@/components/layout/SiteEntryPreloader";
+import { AccessibilityWidget } from "@/components/accessibility/AccessibilityWidget";
 
 const siteVersion =
   process.env.NEXT_PUBLIC_SITE_VERSION === "concept2" ? "concept2" : "concept4";
@@ -59,6 +60,7 @@ export default function RootLayout({
         }`}
       >
         <SmoothScrollProvider>
+          <AccessibilityWidget />
           <SiteEntryPreloader />
           <SiteNav />
           {children}

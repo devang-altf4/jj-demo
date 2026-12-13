@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -22,6 +22,17 @@ export function SiteNav() {
   const pathname = usePathname();
   const isConcept2 = SITE_VERSION === "concept2";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
 
   if (isConcept2) {
     return (
@@ -74,11 +85,16 @@ export function SiteNav() {
 
   return (
     <>
-      <header className="fixed top-0 inset-x-0 z-40 bg-transparent transition-colors duration-300">
+      <header
+        data-site-nav="true"
+        data-nav-home={isHome ? "true" : "false"}
+        className="fixed top-0 inset-x-0 z-40 bg-transparent transition-colors duration-300"
+      >
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-10 lg:px-14 py-4 sm:py-5">
           <Link
             href="/"
             scroll
+            data-brand-logo-link="true"
             onClick={() => {
               setMobileMenuOpen(false);
               window.scrollTo({ top: 0, behavior: "instant" });
@@ -103,6 +119,7 @@ export function SiteNav() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={`focus-ring pb-0.5 text-xs font-semibold uppercase tracking-[0.16em] transition-colors ${
                     isHome
                       ? active
@@ -154,6 +171,7 @@ export function SiteNav() {
       {/* Clean Mobile Light-Mode Navigation Drawer */}
       {mobileMenuOpen && (
         <div
+          data-mobile-nav-drawer="true"
           className="fixed inset-0 z-30 bg-white/96 backdrop-blur-md pt-24 px-6 pb-10 lg:hidden flex flex-col justify-between"
           role="dialog"
           aria-modal="true"
@@ -187,6 +205,13 @@ export function SiteNav() {
               className="py-4 text-lg font-semibold tracking-[0.04em] text-[#0B1628]"
             >
               Contact Us
+            </Link>
+            <Link
+              href="/accessibility"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-4 text-base font-medium tracking-[0.04em] text-[#475569] hover:text-[#0B1628]"
+            >
+              Accessibility Statement
             </Link>
           </nav>
           <p className="text-xs text-[#0B1628]/55">J&amp;J Equity Group</p>

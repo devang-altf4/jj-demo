@@ -212,3 +212,452 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ============================================================================
+   WCAG 2.1 AA Accessibility Controls & Contrast Modes
+   Scoped cleanly to semantic page hooks so photography & position:fixed never
+   break, and the [data-a11y-widget] drawer always stays readable & accessible.
+   ============================================================================ */
+
+/* Global keyboard focus visibility baseline */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+/* 1. Highlight Focus Mode */
+html[data-a11y-focus-highlight="true"] a:focus-visible,
+html[data-a11y-focus-highlight="true"] button:focus-visible,
+html[data-a11y-focus-highlight="true"] input:focus-visible,
+html[data-a11y-focus-highlight="true"] select:focus-visible,
+html[data-a11y-focus-highlight="true"] textarea:focus-visible,
+html[data-a11y-focus-highlight="true"] [tabindex]:focus-visible {
+  outline: 3px solid #2563eb !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.25) !important;
+}
+
+html[data-a11y-focus-highlight="true"][data-a11y-mode="high-contrast"] *:focus-visible,
+html[data-a11y-focus-highlight="true"][data-a11y-mode="negative-contrast"] *:focus-visible {
+  outline: 3px solid #ffd400 !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 6px rgba(255, 212, 0, 0.28) !important;
+}
+
+/* 2. Pause Animations / User Reduced Motion */
+html[data-a11y-reduce-motion="true"] {
+  scroll-behavior: auto !important;
+}
+
+html[data-a11y-reduce-motion="true"] *:not([data-a11y-widget]):not([data-a11y-widget] *),
+html[data-a11y-reduce-motion="true"] *::before,
+html[data-a11y-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* 3. Links Underline */
+html[data-a11y-underline="true"] a:not([data-a11y-widget]):not([data-a11y-widget] *):not([data-brand-logo-link]) {
+  text-decoration: underline !important;
+  text-underline-offset: 4px !important;
+  text-decoration-thickness: 2px !important;
+}
+
+html[data-a11y-underline="true"] [data-pie-label="true"] {
+  text-decoration: underline !important;
+}
+
+/* 4. Readable Font (Clean geometric sans-serif + comfortable spacing) */
+html[data-a11y-readable-font="true"] body,
+html[data-a11y-readable-font="true"] .font-serif-display,
+html[data-a11y-readable-font="true"] h1,
+html[data-a11y-readable-font="true"] h2,
+html[data-a11y-readable-font="true"] h3,
+html[data-a11y-readable-font="true"] p,
+html[data-a11y-readable-font="true"] li,
+html[data-a11y-readable-font="true"] a,
+html[data-a11y-readable-font="true"] button,
+html[data-a11y-readable-font="true"] input,
+html[data-a11y-readable-font="true"] textarea,
+html[data-a11y-readable-font="true"] select,
+html[data-a11y-readable-font="true"] [data-pie-label="true"] {
+  font-family: var(--font-jakarta), Arial, Helvetica, sans-serif !important;
+}
+
+html[data-a11y-readable-font="true"] main p,
+html[data-a11y-readable-font="true"] main li {
+  letter-spacing: 0.02em !important;
+  word-spacing: 0.05em !important;
+  line-height: 1.72 !important;
+}
+
+/* 5. Light Background Mode (FIXED: preserves background photography & canvas,
+      replaces dark scrims with airy sunlit alabaster & crisp dark #0B1628 ink) */
+html[data-a11y-mode="light-bg"] body,
+html[data-a11y-mode="light-bg"] [data-page-shell="true"] {
+  background-color: #f8fafc !important;
+  color: #0b1628 !important;
+}
+
+html[data-a11y-mode="light-bg"] [data-page-scrim="true"] {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(248, 250, 252, 0.66) 45%,
+    rgba(255, 255, 255, 0.84) 100%
+  ) !important;
+}
+
+html[data-a11y-mode="light-bg"] [data-page-hero="true"],
+html[data-a11y-mode="light-bg"] [data-page-hero="true"] h1,
+html[data-a11y-mode="light-bg"] [data-page-hero="true"] p,
+html[data-a11y-mode="light-bg"] [data-page-hero="true"] a,
+html[data-a11y-mode="light-bg"] [data-page-hero="true"] span {
+  color: #0b1628 !important;
+}
+
+html[data-a11y-mode="light-bg"] [data-hero-rule] {
+  background: linear-gradient(
+    90deg,
+    rgba(11, 22, 40, 0.45),
+    rgba(11, 22, 40, 0.16),
+    transparent
+  ) !important;
+}
+
+html[data-a11y-mode="light-bg"] [data-site-nav="true"] {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(11, 22, 40, 0.14);
+}
+
+html[data-a11y-mode="light-bg"] [data-site-nav="true"] [data-brand-logo-link] img {
+  filter: invert(1) !important;
+}
+
+html[data-a11y-mode="light-bg"] [data-site-nav="true"] nav a {
+  color: #0b1628 !important;
+}
+
+html[data-a11y-mode="light-bg"] [data-site-nav="true"] a[href="/contact"] {
+  background-color: #0b1628 !important;
+  border-color: #0b1628 !important;
+  color: #ffffff !important;
+}
+
+html[data-a11y-mode="light-bg"] [data-site-nav="true"] button {
+  background-color: #ffffff !important;
+  border-color: rgba(11, 22, 40, 0.3) !important;
+  color: #0b1628 !important;
+}
+
+html[data-a11y-mode="light-bg"] [data-page-content="true"] [class*="bg-white"],
+html[data-a11y-mode="light-bg"] [data-page-content="true"] form,
+html[data-a11y-mode="light-bg"] [data-page-footer="true"] {
+  background-color: #ffffff !important;
+  border-color: rgba(11, 22, 40, 0.22) !important;
+  color: #0b1628 !important;
+}
+
+html[data-a11y-mode="light-bg"] [data-page-content="true"] [class*="text-white"]:not(a):not(button) {
+  color: #0b1628 !important;
+}
+
+html[data-a11y-mode="light-bg"] [data-page-content="true"] [data-reveal-line] {
+  background: linear-gradient(
+    90deg,
+    rgba(11, 22, 40, 0.35),
+    rgba(11, 22, 40, 0.14),
+    transparent
+  ) !important;
+}
+
+html[data-a11y-mode="light-bg"] [data-pie-disc="true"] {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-color: rgba(11, 22, 40, 0.32) !important;
+}
+
+html[data-a11y-mode="light-bg"] [data-scroll-cue="true"] button {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  color: #0b1628 !important;
+  padding: 10px 22px !important;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(11, 22, 40, 0.2) !important;
+  box-shadow: 0 8px 24px rgba(11, 22, 40, 0.14) !important;
+}
+
+html[data-a11y-mode="light-bg"] [data-hero-cta-dock="true"] p,
+html[data-a11y-mode="light-bg"] [data-hero-return-btn="true"] {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  color: #0b1628 !important;
+  padding: 4px 12px !important;
+  border-radius: 9999px !important;
+}
+
+/* 6. High Contrast Mode (WCAG AAA: Pure #000 surfaces, #FFF text, #00F0FF links) */
+html[data-a11y-mode="high-contrast"] body,
+html[data-a11y-mode="high-contrast"] [data-page-shell="true"],
+html[data-a11y-mode="high-contrast"] #night-hero {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-page-scrim="true"] {
+  background: rgba(0, 0, 0, 0.84) !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-site-nav="true"] {
+  background-color: #000000 !important;
+  border-bottom: 2px solid #ffffff !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-brand-logo-link] img,
+html[data-a11y-mode="high-contrast"] [data-pie-hub="true"] img,
+html[data-a11y-mode="high-contrast"] [data-page-footer="true"] img {
+  filter: none !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-site-nav="true"] nav a {
+  color: #ffffff !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-site-nav="true"] nav a:hover,
+html[data-a11y-mode="high-contrast"] [data-site-nav="true"] nav a[aria-current="page"] {
+  color: #00f0ff !important;
+  border-color: #00f0ff !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-site-nav="true"] a[href="/contact"],
+html[data-a11y-mode="high-contrast"] [data-site-nav="true"] button {
+  background-color: #000000 !important;
+  border: 2px solid #ffffff !important;
+  color: #ffffff !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-mobile-nav-drawer="true"] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-mobile-nav-drawer="true"] a,
+html[data-a11y-mode="high-contrast"] [data-mobile-nav-drawer="true"] p {
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-page-content="true"] [class*="bg-white"],
+html[data-a11y-mode="high-contrast"] [data-page-content="true"] form,
+html[data-a11y-mode="high-contrast"] [data-page-footer="true"] {
+  background-color: #0a0a0a !important;
+  border-color: #ffffff !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-page-content="true"] h1,
+html[data-a11y-mode="high-contrast"] [data-page-content="true"] h2,
+html[data-a11y-mode="high-contrast"] [data-page-content="true"] h3,
+html[data-a11y-mode="high-contrast"] [data-page-content="true"] p,
+html[data-a11y-mode="high-contrast"] [data-page-content="true"] span,
+html[data-a11y-mode="high-contrast"] [data-page-content="true"] li,
+html[data-a11y-mode="high-contrast"] [data-page-content="true"] label,
+html[data-a11y-mode="high-contrast"] [data-page-content="true"] strong,
+html[data-a11y-mode="high-contrast"] [data-page-footer="true"] p {
+  color: #ffffff !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-page-content="true"] a,
+html[data-a11y-mode="high-contrast"] [data-page-footer="true"] a {
+  color: #00f0ff !important;
+  border-color: #00f0ff !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-page-content="true"] button,
+html[data-a11y-mode="high-contrast"] [data-page-content="true"] input,
+html[data-a11y-mode="high-contrast"] [data-page-content="true"] textarea,
+html[data-a11y-mode="high-contrast"] [data-page-content="true"] select {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-page-content="true"] button[aria-pressed="true"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-pie-disc="true"] {
+  background: rgba(0, 0, 0, 0.94) !important;
+  border: 2px solid #ffffff !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-pie-hub="true"] {
+  background-color: #000000 !important;
+  border: 2px solid #ffffff !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-pie-wedge="true"] {
+  stroke: #ffffff !important;
+  stroke-width: 1.5 !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-pie-label="true"] {
+  fill: #ffffff !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-hero-contact-cta="true"],
+html[data-a11y-mode="high-contrast"] [data-scroll-cue="true"] button {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+  padding: 10px 24px !important;
+  border-radius: 9999px !important;
+}
+
+html[data-a11y-mode="high-contrast"] [data-hero-cta-dock="true"] p,
+html[data-a11y-mode="high-contrast"] [data-hero-return-btn="true"] {
+  background-color: rgba(0, 0, 0, 0.9) !important;
+  color: #ffffff !important;
+  padding: 4px 12px !important;
+  border-radius: 9999px !important;
+}
+
+/* 7. Negative Contrast Mode (Low-Vision Yellow #FFEE32 on Pure #000) */
+html[data-a11y-mode="negative-contrast"] body,
+html[data-a11y-mode="negative-contrast"] [data-page-shell="true"],
+html[data-a11y-mode="negative-contrast"] #night-hero {
+  background-color: #000000 !important;
+  color: #ffee32 !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-page-scrim="true"] {
+  background: rgba(0, 0, 0, 0.88) !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-page-hero="true"] h1,
+html[data-a11y-mode="negative-contrast"] [data-page-hero="true"] a,
+html[data-a11y-mode="negative-contrast"] [data-page-hero="true"] span {
+  color: #ffee32 !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-page-hero="true"] p {
+  color: #ffffff !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-site-nav="true"] {
+  background-color: #000000 !important;
+  border-bottom: 2px solid #ffee32 !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-brand-logo-link] img,
+html[data-a11y-mode="negative-contrast"] [data-pie-hub="true"] img,
+html[data-a11y-mode="negative-contrast"] [data-page-footer="true"] img {
+  filter: none !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-site-nav="true"] nav a {
+  color: #ffee32 !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-site-nav="true"] a[href="/contact"],
+html[data-a11y-mode="negative-contrast"] [data-site-nav="true"] button {
+  background-color: #ffee32 !important;
+  border: 2px solid #ffee32 !important;
+  color: #000000 !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-mobile-nav-drawer="true"] {
+  background-color: #000000 !important;
+  color: #ffee32 !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-mobile-nav-drawer="true"] a,
+html[data-a11y-mode="negative-contrast"] [data-mobile-nav-drawer="true"] p {
+  color: #ffee32 !important;
+  border-color: rgba(255, 238, 50, 0.35) !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-page-content="true"] [class*="bg-white"],
+html[data-a11y-mode="negative-contrast"] [data-page-content="true"] form,
+html[data-a11y-mode="negative-contrast"] [data-page-footer="true"] {
+  background-color: #000000 !important;
+  border-color: #ffee32 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-page-content="true"] h1,
+html[data-a11y-mode="negative-contrast"] [data-page-content="true"] h2,
+html[data-a11y-mode="negative-contrast"] [data-page-content="true"] h3,
+html[data-a11y-mode="negative-contrast"] [data-page-content="true"] a,
+html[data-a11y-mode="negative-contrast"] [data-page-content="true"] label,
+html[data-a11y-mode="negative-contrast"] [data-page-content="true"] strong,
+html[data-a11y-mode="negative-contrast"] [data-page-footer="true"] a {
+  color: #ffee32 !important;
+  border-color: #ffee32 !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-page-content="true"] p,
+html[data-a11y-mode="negative-contrast"] [data-page-content="true"] li,
+html[data-a11y-mode="negative-contrast"] [data-page-content="true"] span,
+html[data-a11y-mode="negative-contrast"] [data-page-footer="true"] p {
+  color: #ffffff !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-page-content="true"] button,
+html[data-a11y-mode="negative-contrast"] [data-page-content="true"] input,
+html[data-a11y-mode="negative-contrast"] [data-page-content="true"] textarea,
+html[data-a11y-mode="negative-contrast"] [data-page-content="true"] select {
+  background-color: #000000 !important;
+  color: #ffee32 !important;
+  border-color: #ffee32 !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-page-content="true"] button[aria-pressed="true"] {
+  background-color: #ffee32 !important;
+  color: #000000 !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-pie-disc="true"] {
+  background: rgba(0, 0, 0, 0.96) !important;
+  border: 2px solid #ffee32 !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-pie-hub="true"] {
+  background-color: #000000 !important;
+  border: 2px solid #ffee32 !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-pie-wedge="true"] {
+  stroke: #ffee32 !important;
+  stroke-width: 1.5 !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-pie-label="true"] {
+  fill: #ffee32 !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-hero-contact-cta="true"],
+html[data-a11y-mode="negative-contrast"] [data-scroll-cue="true"] button {
+  background-color: #ffee32 !important;
+  color: #000000 !important;
+  border: 2px solid #ffee32 !important;
+  padding: 10px 24px !important;
+  border-radius: 9999px !important;
+}
+
+html[data-a11y-mode="negative-contrast"] [data-hero-cta-dock="true"] p,
+html[data-a11y-mode="negative-contrast"] [data-hero-return-btn="true"] {
+  background-color: #000000 !important;
+  color: #ffee32 !important;
+  border: 1px solid #ffee32 !important;
+  padding: 4px 12px !important;
+  border-radius: 9999px !important;
+}

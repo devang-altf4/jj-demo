@@ -157,6 +157,9 @@ export function ContactInquiryForm() {
         <select
           id="jj-recipient"
           value={recipientEmail}
+          aria-required="true"
+          aria-invalid={Boolean(errors.recipient)}
+          aria-describedby={errors.recipient ? "jj-recipient-error" : undefined}
           onChange={(e) => setRecipientEmail(e.target.value)}
           className="w-full border border-[#0B1628]/20 bg-white/95 px-4 py-3 text-sm text-[#0B1628] focus:border-[#0B1628] focus:outline-none transition-colors cursor-pointer"
         >
@@ -174,7 +177,7 @@ export function ContactInquiryForm() {
           ))}
         </select>
         {errors.recipient && (
-          <p className="mt-1.5 text-xs text-red-600" role="alert">
+          <p id="jj-recipient-error" className="mt-1.5 text-xs text-red-600" role="alert">
             {errors.recipient}
           </p>
         )}
@@ -191,13 +194,17 @@ export function ContactInquiryForm() {
           <input
             id="jj-name"
             type="text"
+            autoComplete="name"
+            aria-required="true"
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? "jj-name-error" : undefined}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Your full name"
             className={inputClasses}
           />
           {errors.name && (
-            <p className="mt-1.5 text-xs text-red-600" role="alert">
+            <p id="jj-name-error" className="mt-1.5 text-xs text-red-600" role="alert">
               {errors.name}
             </p>
           )}
@@ -231,13 +238,17 @@ export function ContactInquiryForm() {
         <input
           id="jj-email"
           type="email"
+          autoComplete="email"
+          aria-required="true"
+          aria-invalid={Boolean(errors.email)}
+          aria-describedby={errors.email ? "jj-email-error" : undefined}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@domain.com"
           className={inputClasses}
         />
         {errors.email && (
-          <p className="mt-1.5 text-xs text-red-600" role="alert">
+          <p id="jj-email-error" className="mt-1.5 text-xs text-red-600" role="alert">
             {errors.email}
           </p>
         )}
@@ -253,13 +264,16 @@ export function ContactInquiryForm() {
         <textarea
           id="jj-message"
           rows={3}
+          aria-required="true"
+          aria-invalid={Boolean(errors.message)}
+          aria-describedby={errors.message ? "jj-message-error" : undefined}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Tell us about your Google Ads antitrust claim, Power 5 school & seasons, or Texas home purchase."
           className={inputClasses}
         />
         {errors.message && (
-          <p className="mt-1.5 text-xs text-red-600" role="alert">
+          <p id="jj-message-error" className="mt-1.5 text-xs text-red-600" role="alert">
             {errors.message}
           </p>
         )}

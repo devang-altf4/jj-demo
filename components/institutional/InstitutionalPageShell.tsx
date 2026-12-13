@@ -186,8 +186,11 @@ export function InstitutionalPageShell({
 
   return (
     <main
+      id="main-content"
+      tabIndex={-1}
       ref={rootRef}
-      className="relative min-h-screen bg-[#0B1628] text-[#0B1628]"
+      data-page-shell="true"
+      className="relative min-h-screen bg-[#0B1628] text-[#0B1628] focus:outline-none"
     >
       {/* Live 2px Top Scroll Progress Hairline */}
       <div
@@ -223,6 +226,7 @@ export function InstitutionalPageShell({
 
           {/* Option 3: Clean balanced ~42% deep-navy architectural scrim — zero boxed cards on hero, zero white glow, pure legible white typography */}
           <div
+            data-page-scrim="true"
             className="absolute inset-0"
             style={{
               background:
@@ -233,7 +237,10 @@ export function InstitutionalPageShell({
       )}
 
       {/* CINEMATIC OPENING HERO HEADER — PURE CRISP WHITE TYPOGRAPHY POSITIONED IN PHOTO'S CLEANEST OPEN ZONE */}
-      <section className="relative z-10 flex min-h-[70vh] sm:min-h-[76vh] flex-col justify-between mx-auto max-w-[1180px] px-5 sm:px-10 lg:px-14 pt-28 sm:pt-36 pb-12 sm:pb-16">
+      <section
+        data-page-hero="true"
+        className="relative z-10 flex min-h-[70vh] sm:min-h-[76vh] flex-col justify-between mx-auto max-w-[1180px] px-5 sm:px-10 lg:px-14 pt-28 sm:pt-36 pb-12 sm:pb-16"
+      >
         <div data-hero-anim="">
           <Link
             href="/"
@@ -288,15 +295,21 @@ export function InstitutionalPageShell({
       </section>
 
       {/* FOREGROUND FROSTED LIGHT GLASS CONTENT FLOWING OVER THE LIVE ARCHITECTURAL BACKGROUND */}
-      <div className="relative z-10 mx-auto max-w-[1180px] px-5 sm:px-10 lg:px-14 pt-8 pb-24 sm:pb-32 space-y-24">
+      <div
+        data-page-content="true"
+        className="relative z-10 mx-auto max-w-[1180px] px-5 sm:px-10 lg:px-14 pt-8 pb-24 sm:pb-32 space-y-24"
+      >
         {children}
       </div>
 
       {/* LIGHT FROSTED GLASS INSTITUTIONAL FOOTER */}
-      <footer className="relative z-10 border-t border-[#0B1628]/12 bg-white/88 backdrop-blur-md">
+      <footer
+        data-page-footer="true"
+        className="relative z-10 border-t border-[#0B1628]/12 bg-white/88 backdrop-blur-md"
+      >
         <div className="mx-auto max-w-[1180px] px-5 sm:px-10 lg:px-14 py-12 flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
-            <Link href="/" className="inline-block">
+            <Link href="/" data-brand-logo-link="true" className="inline-block">
               <BrandLogo inverted className="h-6 w-auto" />
             </Link>
             <p className="text-xs text-[#475569]">
@@ -323,6 +336,12 @@ export function InstitutionalPageShell({
               className="font-semibold text-[#0B1628] hover:text-[#334155] transition-colors"
             >
               Contact
+            </Link>
+            <Link
+              href="/accessibility"
+              className="text-[#475569] hover:text-[#0B1628] transition-colors"
+            >
+              Accessibility
             </Link>
           </nav>
         </div>

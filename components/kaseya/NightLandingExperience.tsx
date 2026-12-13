@@ -198,6 +198,7 @@ export function NightLandingExperience() {
 
       {/* 4. Dead-Center Bottom CTA Dock (Slowly fades in after final rooftop frame settles) */}
       <div
+        data-hero-cta-dock="true"
         className="pointer-events-none fixed inset-x-0 bottom-6 sm:bottom-8 z-30 flex flex-col items-center justify-center gap-2.5 px-4 text-center"
         style={{
           opacity: pieReveal,
@@ -241,6 +242,7 @@ export function NightLandingExperience() {
       >
         <button
           type="button"
+          data-hero-return-btn="true"
           onClick={scrollToSkyline}
           tabIndex={pieInteractive ? 0 : -1}
           className={`${
@@ -249,6 +251,23 @@ export function NightLandingExperience() {
         >
           ↑ Skyline View
         </button>
+      </div>
+
+      {/* Quiet corner Accessibility Statement link once landed on the rooftop */}
+      <div
+        className="fixed bottom-6 right-5 sm:right-10 z-30 hidden sm:block"
+        style={{ opacity: pieReveal }}
+      >
+        <Link
+          href="/accessibility"
+          data-hero-return-btn="true"
+          tabIndex={pieInteractive ? 0 : -1}
+          className={`${
+            pieInteractive ? "pointer-events-auto" : "pointer-events-none"
+          } focus-ring bg-transparent text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0B1628] hover:text-[#0B1628]/75 transition-colors`}
+        >
+          Accessibility
+        </Link>
       </div>
     </div>
   );

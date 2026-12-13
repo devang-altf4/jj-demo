@@ -171,6 +171,7 @@ export function NightRooftopPie({
         {/* Sleek Light-Mode Frosted Alabaster Glass Disc (backdrop-filter disabled while hidden so iOS Safari skips per-frame canvas readback during scroll) */}
         <div
           aria-hidden="true"
+          data-pie-disc="true"
           className="pointer-events-none absolute inset-0 rounded-full border border-white/80"
           style={{
             background: "rgba(255, 255, 255, 0.78)",
@@ -206,6 +207,7 @@ export function NightRooftopPie({
                     }}
                   >
                     <path
+                      data-pie-wedge="true"
                       d={wedgePath}
                       fill={
                         isHovered
@@ -232,6 +234,7 @@ export function NightRooftopPie({
                     />
 
                     <text
+                      data-pie-label="true"
                       x={labelX}
                       y={labelY}
                       textAnchor="middle"
@@ -292,6 +295,7 @@ export function NightRooftopPie({
         {/* Sleek Light-Mode Frosted Alabaster JJ Center Hub */}
         <div
           aria-hidden="true"
+          data-pie-hub="true"
           className="pointer-events-none absolute left-1/2 top-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 border border-[#0B1628]/20 shadow-[0_8px_24px_rgba(11,22,40,0.12)]"
           style={{
             width: `${Math.round(diameter * 0.28)}px`,
