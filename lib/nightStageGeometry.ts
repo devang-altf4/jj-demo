@@ -3,17 +3,19 @@
  * (public/frames/miami-day-hd/frame_120.webp — exact 1:1 night-to-day match)
  * and the circular rooftop pie overlay.
  *
- * Verified Hough-circle measurements on miami-day-hd/frame_120.webp (1920x1080):
- * - Circular dome center: (958.2, 543.0) -> (0.4995, 0.5028)
- * - Outer circular rim diameter: 690px (0.6389 * H), matching night-mode geometry 1:1
+ * Verified pixel-profile measurements on miami-day-hd/frame_120.webp (1920x1080):
+ * - Inner dark architectural groove: L=634, R=1285 (diam=651px), T=216, B=867 (diam=651px)
+ * - Exact center: (959.5, 541.5) -> (0.4997, 0.5014)
+ * - Inner dark ring fraction of frame height: 651 / 1080 = 0.6028 (pie sized cleanly inside at 0.598
+ *   so the dark inner groove and outer white architectural stadium rim frame the pie 360°!)
  */
 export const NIGHT_FRAME_W = 1920;
 export const NIGHT_FRAME_H = 1080;
-export const ROOF_CENTER_X_NORM = 0.4995;
-export const ROOF_CENTER_Y_NORM = 0.5028;
+export const ROOF_CENTER_X_NORM = 0.4997;
+export const ROOF_CENTER_Y_NORM = 0.5014;
 export const ROOF_OUTER_DIAM_FRACTION_H = 0.642;
-/** Covers the stadium roof's crisp outer circular perimeter uniformly 360° */
-export const ROOF_PIE_DIAM_FRACTION_H = 0.636;
+/** Fits snugly inside the stadium's inner dark circular ring so the groove & outer white rim frame the pie 360° */
+export const ROOF_PIE_DIAM_FRACTION_H = 0.598;
 
 export interface NightStageRect {
   dx: number;
