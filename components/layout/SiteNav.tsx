@@ -93,22 +93,23 @@ export function SiteNav() {
         className="pointer-events-none fixed top-0 inset-x-0 z-40 bg-transparent transition-colors duration-300"
       >
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-10 lg:px-14 py-4 sm:py-5">
-          {/* Original J&J Equity Logo (no pill background) */}
+          {/* J&J Equity Logo inside matching white pill background */}
           <Link
             href="/"
             scroll
             data-brand-logo-link="true"
+            data-nav-logo-pill="true"
             onClick={() => {
               setMenuOpen(false);
               window.scrollTo({ top: 0, behavior: "instant" });
             }}
-            className="pointer-events-auto focus-ring cursor-pointer text-left shrink-0"
+            className="pointer-events-auto focus-ring inline-flex items-center rounded-full border border-white bg-white/95 px-4 sm:px-5 py-2 shadow-[0_8px_24px_rgba(11,22,40,0.16)] hover:bg-white transition-colors cursor-pointer shrink-0"
             aria-label="J&J Equity Group — Home"
           >
             <BrandLogo
               priority
-              inverted={isHome}
-              className="h-7 sm:h-9 w-auto"
+              inverted={true}
+              className="h-5 sm:h-6 w-auto"
             />
           </Link>
 
