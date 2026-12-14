@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MiamiFilmCanvas } from "@/components/kaseya/MiamiFilmCanvas";
 import { NightRooftopPie } from "@/components/kaseya/NightRooftopPie";
 import { NIGHT_MEDIA, type RooftopNavSlice } from "@/content/institutional";
+import { computeNightStageRect } from "@/lib/nightStageGeometry";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
 function noopSubscribe(): () => void {
@@ -41,6 +42,43 @@ export function NightLandingExperience() {
   const [cueInteractive, setCueInteractive] = useState<boolean>(true);
   const [atFinalFrame, setAtFinalFrame] = useState<boolean>(false);
   const [hoveredSlice, setHoveredSlice] = useState<RooftopNavSlice | null>(null);
+  const [oceanCtaPos, setOceanCtaPos] = useState<{
+    useOcean: boolean;
+    x: number;
+    y: number;
+    isPortraitFit: boolean;
+  }>({ useOcean: false, x: 0, y: 0, isPortraitFit: false });
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    const updateOceanLayout = () => {
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = document.documentElement.clientHeight || window.innerHeight;
+      const rect = computeNightStageRect(vw, vh, 1);
+      const pieRight = rect.roofCx + rect.roofDiam * 0.5;
+      // Leave room for the right-edge Accessibility pill (48px + subtle breathing gap)
+      const a11yLeft = vw - 56;
+      const oceanGap = a11yLeft - pieRight;
+      if (oceanGap >= 200) {
+        setOceanCtaPos({
+          useOcean: true,
+          x: pieRight + oceanGap * 0.5,
+          y: rect.roofCy,
+          isPortraitFit: rect.isPortraitFit,
+        });
+      } else {
+        setOceanCtaPos({
+          useOcean: false,
+          x: 0,
+          y: 0,
+          isPortraitFit: rect.isPortraitFit,
+        });
+      }
+    };
+    updateOceanLayout();
+    window.addEventListener("resize", updateOceanLayout, { passive: true });
+    return () => window.removeEventListener("resize", updateOceanLayout);
+  }, [isHydrated]);
 
   useEffect(() => {
     if (!isHydrated) return;
@@ -124,6 +162,11 @@ export function NightLandingExperience() {
   const pieReveal = showPie ? 1 : 0;
   const pieInteractive = showPie;
 
+  // High-visibility luminous white glow over aerial water/trees on desktop; crisp dark ink on light mobile fade
+  const bottomLabelTone = oceanCtaPos.isPortraitFit
+    ? "text-[#0B1628]"
+    : "text-white [text-shadow:0_0_12px_rgba(255,255,255,0.78),0_1px_8px_rgba(11,22,40,0.95),0_0_22px_rgba(11,22,40,0.75)]";
+
   return (
     <div
       ref={runwayRef}
@@ -196,10 +239,44 @@ export function NightLandingExperience() {
         />
       )}
 
-      {/* 4. Dead-Center Bottom CTA Dock (Slowly fades in after final rooftop frame settles) */}
+      {/* 4A. Ocean-Center Contact Us CTA on Desktop (centered horizontally between Real Estate rim & Accessibility pill) */}
+      {oceanCtaPos.useOcean && (
+        <div
+          data-hero-ocean-cta="true"
+          className="pointer-events-none fixed z-30"
+          style={{
+            left: `${oceanCtaPos.x.toFixed(1)}px`,
+            top: `${oceanCtaPos.y.toFixed(1)}px`,
+            opacity: pieReveal,
+            transform: `translate(-50%, calc(-50% + ${((1 - pieReveal) * 12).toFixed(1)}px))`,
+            transition: atFinalFrame
+              ? "opacity 850ms cubic-bezier(0.22, 1, 0.36, 1) 180ms, transform 850ms cubic-bezier(0.22, 1, 0.36, 1) 180ms"
+              : "opacity 220ms ease-in, transform 220ms ease-in",
+          }}
+        >
+          <Link
+            href="/contact"
+            data-hero-contact-cta="true"
+            tabIndex={pieInteractive ? 0 : -1}
+            className={`${
+              pieInteractive ? "pointer-events-auto" : "pointer-events-none"
+            } focus-ring group inline-flex items-center gap-3 whitespace-nowrap rounded-full bg-white/95 border border-white px-8 xl:px-10 py-3.5 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.22em] text-[#0B1628] hover:bg-[#0B1628] hover:text-white hover:border-[#0B1628] transition-all duration-200 shadow-[0_14px_38px_rgba(11,22,40,0.3)]`}
+          >
+            <span>Contact Us</span>
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            >
+              ↗
+            </span>
+          </Link>
+        </div>
+      )}
+
+      {/* 4B. Bottom Center Status Dock (+ Contact Us CTA on narrow/portrait mobile where ocean gap is small) */}
       <div
         data-hero-cta-dock="true"
-        className="pointer-events-none fixed inset-x-0 bottom-6 sm:bottom-8 z-30 flex flex-col items-center justify-center gap-2.5 px-4 text-center"
+        className="pointer-events-none fixed inset-x-0 bottom-6 sm:bottom-7 z-30 flex flex-col items-center justify-center gap-2.5 px-4 text-center"
         style={{
           opacity: pieReveal,
           transform: `translateY(${((1 - pieReveal) * 12).toFixed(1)}px)`,
@@ -208,26 +285,28 @@ export function NightLandingExperience() {
             : "opacity 220ms ease-in, transform 220ms ease-in",
         }}
       >
-        <Link
-          href="/contact"
-          data-hero-contact-cta="true"
-          tabIndex={pieInteractive ? 0 : -1}
-          className={`${
-            pieInteractive ? "pointer-events-auto" : "pointer-events-none"
-          } focus-ring group inline-flex items-center gap-3 rounded-full bg-white/95 border border-white px-9 sm:px-11 py-3 sm:py-3.5 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.22em] text-[#0B1628] hover:bg-[#0B1628] hover:text-white hover:border-[#0B1628] transition-all duration-200 shadow-[0_12px_34px_rgba(11,22,40,0.22)]`}
-        >
-          <span>Contact Us</span>
-          <span
-            aria-hidden="true"
-            className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        {!oceanCtaPos.useOcean && (
+          <Link
+            href="/contact"
+            data-hero-contact-cta="true"
+            tabIndex={pieInteractive ? 0 : -1}
+            className={`${
+              pieInteractive ? "pointer-events-auto" : "pointer-events-none"
+            } focus-ring group inline-flex items-center gap-3 rounded-full bg-white/95 border border-white px-9 sm:px-11 py-3 sm:py-3.5 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.22em] text-[#0B1628] hover:bg-[#0B1628] hover:text-white hover:border-[#0B1628] transition-all duration-200 shadow-[0_12px_34px_rgba(11,22,40,0.22)]`}
           >
-            ↗
-          </span>
-        </Link>
+            <span>Contact Us</span>
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            >
+              ↗
+            </span>
+          </Link>
+        )}
 
         <p
           aria-live="polite"
-          className="h-4 text-[11px] font-semibold tracking-[0.14em] text-[#0B1628]"
+          className={`min-h-[18px] text-[11px] sm:text-xs font-semibold tracking-[0.14em] ${bottomLabelTone}`}
         >
           {hoveredSlice
             ? hoveredSlice.tagline
@@ -237,7 +316,7 @@ export function NightLandingExperience() {
 
       {/* Quiet corner Skyline return once landed on the rooftop */}
       <div
-        className="fixed bottom-6 left-5 sm:left-10 z-30 hidden sm:block"
+        className="fixed bottom-6 sm:bottom-7 left-5 sm:left-10 z-30 hidden sm:block"
         style={{ opacity: pieReveal }}
       >
         <button
@@ -247,7 +326,7 @@ export function NightLandingExperience() {
           tabIndex={pieInteractive ? 0 : -1}
           className={`${
             pieInteractive ? "pointer-events-auto" : "pointer-events-none"
-          } focus-ring bg-transparent text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0B1628] hover:text-[#0B1628]/75 transition-colors cursor-pointer`}
+          } focus-ring bg-transparent text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] ${bottomLabelTone} hover:opacity-85 transition-opacity cursor-pointer`}
         >
           ↑ Skyline View
         </button>
@@ -255,7 +334,7 @@ export function NightLandingExperience() {
 
       {/* Quiet corner Accessibility Statement link once landed on the rooftop */}
       <div
-        className="fixed bottom-6 right-5 sm:right-10 z-30 hidden sm:block"
+        className="fixed bottom-6 sm:bottom-7 right-5 sm:right-10 z-30 hidden sm:block"
         style={{ opacity: pieReveal }}
       >
         <Link
@@ -264,7 +343,7 @@ export function NightLandingExperience() {
           tabIndex={pieInteractive ? 0 : -1}
           className={`${
             pieInteractive ? "pointer-events-auto" : "pointer-events-none"
-          } focus-ring bg-transparent text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0B1628] hover:text-[#0B1628]/75 transition-colors`}
+          } focus-ring bg-transparent text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] ${bottomLabelTone} hover:opacity-85 transition-opacity`}
         >
           Accessibility
         </Link>
