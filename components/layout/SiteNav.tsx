@@ -93,35 +93,34 @@ export function SiteNav() {
         className="pointer-events-none fixed top-0 inset-x-0 z-40 bg-transparent transition-colors duration-300"
       >
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-10 lg:px-14 py-4 sm:py-5">
-          {/* J&J Equity Logo inside matching pill background */}
+          {/* Original J&J Equity Logo (no pill background) */}
           <Link
             href="/"
             scroll
             data-brand-logo-link="true"
-            data-nav-logo-pill="true"
             onClick={() => {
               setMenuOpen(false);
               window.scrollTo({ top: 0, behavior: "instant" });
             }}
-            className="pointer-events-auto focus-ring inline-flex items-center rounded-full border border-white/20 bg-[#0B1628] px-4 sm:px-5 py-2 shadow-[0_10px_28px_rgba(11,22,40,0.26)] hover:bg-[#132544] transition-colors cursor-pointer shrink-0"
+            className="pointer-events-auto focus-ring cursor-pointer text-left shrink-0"
             aria-label="J&J Equity Group — Home"
           >
             <BrandLogo
               priority
-              inverted={false}
-              className="h-5 sm:h-6 w-auto"
+              inverted={isHome}
+              className="h-7 sm:h-9 w-auto"
             />
           </Link>
 
-          {/* Right Controls: Contact Us Pill + Hamburger Menu Button */}
+          {/* Right Controls: White Contact Us Pill + Hamburger Menu Button */}
           <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 shrink-0">
             <Link
               href="/contact"
               onClick={() => setMenuOpen(false)}
-              className={`focus-ring rounded-full border px-5 sm:px-6 py-2.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] shadow-[0_10px_28px_rgba(11,22,40,0.24)] transition-colors ${
+              className={`focus-ring rounded-full border px-5 sm:px-6 py-2.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] shadow-[0_8px_24px_rgba(11,22,40,0.16)] transition-colors ${
                 pathname === "/contact"
-                  ? "bg-white text-[#0B1628] border-[#0B1628]/25"
-                  : "bg-[#0B1628] border-white/20 text-white hover:bg-white hover:text-[#0B1628] hover:border-[#0B1628]"
+                  ? "bg-[#0B1628] text-white border-[#0B1628]"
+                  : "bg-white/95 border-white text-[#0B1628] hover:bg-[#0B1628] hover:text-white hover:border-[#0B1628]"
               }`}
             >
               Contact Us
@@ -135,10 +134,10 @@ export function SiteNav() {
               aria-controls="jj-site-menu-drawer"
               aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
               onClick={() => setMenuOpen((v) => !v)}
-              className={`focus-ring inline-flex h-10 w-10 sm:h-[42px] sm:w-[42px] items-center justify-center rounded-full border shadow-[0_10px_28px_rgba(11,22,40,0.24)] transition-colors cursor-pointer ${
+              className={`focus-ring inline-flex h-10 w-10 sm:h-[42px] sm:w-[42px] items-center justify-center rounded-full border shadow-[0_8px_24px_rgba(11,22,40,0.16)] transition-colors cursor-pointer ${
                 menuOpen
-                  ? "bg-white border-[#0B1628]/25 text-[#0B1628]"
-                  : "bg-[#0B1628] border-white/20 text-white hover:bg-white hover:text-[#0B1628] hover:border-[#0B1628]"
+                  ? "bg-[#0B1628] border-[#0B1628] text-white"
+                  : "bg-white/95 border-white text-[#0B1628] hover:bg-[#0B1628] hover:text-white hover:border-[#0B1628]"
               }`}
             >
               {menuOpen ? (

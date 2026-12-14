@@ -46,8 +46,8 @@ export function NightLandingExperience() {
     useOcean: boolean;
     x: number;
     y: number;
-    isPortraitFit: boolean;
-  }>({ useOcean: false, x: 0, y: 0, isPortraitFit: false });
+    hasLightBottomMargin: boolean;
+  }>({ useOcean: false, x: 0, y: 0, hasLightBottomMargin: false });
 
   useEffect(() => {
     if (!isHydrated) return;
@@ -59,19 +59,23 @@ export function NightLandingExperience() {
       // Leave room for the right-edge Accessibility pill (48px + subtle breathing gap)
       const a11yLeft = vw - 56;
       const oceanGap = a11yLeft - pieRight;
+      // Only treat the bottom edge as a light margin when the drawn aerial canvas ends ABOVE
+      // the bottom of the viewport (tall portrait mobile). On wide 16:9 / ultrawide desktops,
+      // rect.dy + rect.dh >= vh so the bottom edge is ALWAYS over dark ocean/trees.
+      const hasLightBottomMargin = rect.dy + rect.dh < vh - 24;
       if (oceanGap >= 200) {
         setOceanCtaPos({
           useOcean: true,
           x: pieRight + oceanGap * 0.5,
           y: rect.roofCy,
-          isPortraitFit: rect.isPortraitFit,
+          hasLightBottomMargin,
         });
       } else {
         setOceanCtaPos({
           useOcean: false,
           x: 0,
           y: 0,
-          isPortraitFit: rect.isPortraitFit,
+          hasLightBottomMargin,
         });
       }
     };
@@ -162,8 +166,9 @@ export function NightLandingExperience() {
   const pieReveal = showPie ? 1 : 0;
   const pieInteractive = showPie;
 
-  // High-visibility luminous white glow over aerial water/trees on desktop; crisp dark ink on light mobile fade
-  const bottomLabelTone = oceanCtaPos.isPortraitFit
+  // High-visibility luminous white glow whenever the bottom edge sits over aerial water/trees (all desktops, including 16:9 Chrome & ultrawide);
+  // crisp dark ink ONLY when tall portrait mobile exposes the light #F4F7FA bottom margin.
+  const bottomLabelTone = oceanCtaPos.hasLightBottomMargin
     ? "text-[#0B1628]"
     : "text-white [text-shadow:0_0_12px_rgba(255,255,255,0.78),0_1px_8px_rgba(11,22,40,0.95),0_0_22px_rgba(11,22,40,0.75)]";
 
