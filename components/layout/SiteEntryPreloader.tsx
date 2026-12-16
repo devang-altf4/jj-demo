@@ -35,6 +35,9 @@ let hasPlayedSincePageLoad = false;
 
 function PreloaderStage({ version }: { version: SiteVersion }) {
   const [dismissed, setDismissed] = useState(false);
+  const [videoVisible, setVideoVisible] = useState(false);
+  const [useWebpFallback, setUseWebpFallback] = useState(false);
+  const [webpVisible, setWebpVisible] = useState(false);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const backdropRef = useRef<HTMLDivElement | null>(null);
@@ -50,8 +53,11 @@ function PreloaderStage({ version }: { version: SiteVersion }) {
   const c2PctRef = useRef<HTMLSpanElement | null>(null);
 
   const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const finishedRef = useRef(false);
 
   const finishPreloader = useCallback(() => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
     const vid = handshakeVideoRef.current;
     if (vid) {
       try {
@@ -77,24 +83,92 @@ function PreloaderStage({ version }: { version: SiteVersion }) {
     finishPreloader();
   };
 
+  // Safe iPhone / iOS Safari autoplay boot with automatic Animated WebP fallback
+  // (handles iOS Low Power Mode, WhatsApp/Instagram in-app WebView, and Data Saver cleanly).
+  useEffect(() => {
+    if (version !== "concept4" || useWebpFallback) return;
+    const video = handshakeVideoRef.current;
+    if (!video) return;
+
+    let cancelled = false;
+    let started = false;
+
+    const markPlaying = () => {
+      if (cancelled || started) return;
+      started = true;
+      setVideoVisible(true);
+    };
+
+    const triggerFallback = () => {
+      if (cancelled || started) return;
+      setUseWebpFallback(true);
+    };
+
+    // Enforce iOS WebKit inline + muted attributes directly on the DOM node before calling play()
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "true");
+
+    video.addEventListener("playing", markPlaying, { once: true });
+    video.addEventListener("error", triggerFallback, { once: true });
+
+    // Only seek if metadata is already loaded; calling currentTime=0 when readyState===0 throws on iOS Safari!
+    try {
+      if (video.readyState >= 1 && video.currentTime > 0.1) {
+        video.currentTime = 0;
+      }
+    } catch {
+      // Ignore iOS seek errors
+    }
+
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.then === "function") {
+      playPromise
+        .then(() => {
+          if (!cancelled && !video.paused && video.readyState >= 2) {
+            markPlaying();
+          }
+        })
+        .catch(() => {
+          // iPhone Low Power Mode or strict in-app browser blocked <video> autoplay -> switch seamlessly to Animated WebP
+          triggerFallback();
+        });
+    }
+
+    // If video has not started painting real frames within 850ms, fall back to Animated WebP so mobile never stalls
+    const stallTimer = window.setTimeout(() => {
+      if (!cancelled && !started) {
+        triggerFallback();
+      }
+    }, 850);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(stallTimer);
+      video.removeEventListener("playing", markPlaying);
+      video.removeEventListener("error", triggerFallback);
+    };
+  }, [version, useWebpFallback]);
+
   useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el) return;
 
+    // Unconditional failsafe watchdog: guarantees the preloader can NEVER lock the site on any mobile browser
+    const hardDeadline = window.setTimeout(
+      finishPreloader,
+      version === "concept4" ? 4600 : 2600
+    );
+
     const ctx = gsap.context(() => {
       if (version === "concept4") {
-        // Preloader A: Fullscreen 1080p Omni 1.2 Flash Executive Handshake Reveal (zero circle crop)
-        const video = handshakeVideoRef.current;
-        if (video) {
-          video.currentTime = 0;
-          video.playbackRate = 2.05;
-          void video.play().catch(() => {});
-        }
-
         const pctProxy = { val: 0 };
 
         gsap.set([headerRef.current, footerRef.current], { autoAlpha: 0, y: 10 });
-        gsap.set(videoWrapRef.current, { scale: 1.04, autoAlpha: 0 });
+        gsap.set(videoWrapRef.current, { scale: 1.03, autoAlpha: 1 });
         gsap.set(progressBarRef.current, { scaleX: 0, transformOrigin: "left center" });
 
         const tl = gsap.timeline({
@@ -104,18 +178,18 @@ function PreloaderStage({ version }: { version: SiteVersion }) {
 
         tl.to(
           videoWrapRef.current,
-          { scale: 1.0, autoAlpha: 1, duration: 0.75, ease: "expo.out" },
+          { scale: 1.0, duration: 0.75, ease: "expo.out" },
           0
         )
           .to(
             [headerRef.current, footerRef.current],
-            { autoAlpha: 1, y: 0, duration: 0.55, ease: "expo.out", stagger: 0.08 },
-            0.12
+            { autoAlpha: 1, y: 0, duration: 0.5, ease: "expo.out", stagger: 0.08 },
+            0.08
           )
           .to(
             progressBarRef.current,
             { scaleX: 1, duration: 3.15, ease: "power1.inOut" },
-            0.12
+            0.08
           )
           .to(
             pctProxy,
@@ -129,23 +203,23 @@ function PreloaderStage({ version }: { version: SiteVersion }) {
                 }
               },
             },
-            0.12
+            0.08
           )
-          // Right as the hands release & glide out of frame, lift/dissolve cleanly into sunlit Kaseya Center
+          // Right as the hands release & glide out of frame (~3.35s), dissolve cleanly into sunlit Miami
           .to(
             [headerRef.current, footerRef.current],
-            { autoAlpha: 0, y: -10, duration: 0.42, ease: "power2.in" },
-            3.35
+            { autoAlpha: 0, y: -10, duration: 0.4, ease: "power2.in" },
+            3.3
           )
           .to(
             videoWrapRef.current,
-            { scale: 1.08, autoAlpha: 0, duration: 0.72, ease: "power3.inOut" },
-            3.42
+            { scale: 1.06, autoAlpha: 0, duration: 0.65, ease: "power3.inOut" },
+            3.38
           )
           .to(
             backdropRef.current,
-            { autoAlpha: 0, duration: 0.65, ease: "power2.inOut" },
-            3.52
+            { autoAlpha: 0, duration: 0.6, ease: "power2.inOut" },
+            3.48
           );
       } else {
         // Preloader B: AtlasMotion Matte Carbon Blueprint Boot Curtain
@@ -185,6 +259,7 @@ function PreloaderStage({ version }: { version: SiteVersion }) {
     }, el);
 
     return () => {
+      window.clearTimeout(hardDeadline);
       ctx.revert();
       tlRef.current = null;
     };
@@ -196,37 +271,54 @@ function PreloaderStage({ version }: { version: SiteVersion }) {
     <div
       ref={rootRef}
       data-preloader={version}
+      data-preloader-mode={useWebpFallback ? "webp-fallback" : "mp4"}
       role="status"
       aria-live="polite"
       aria-label="Loading J&J Equity Group experience"
-      className="fixed inset-0 z-[70] overflow-hidden select-none"
+      className="fixed inset-0 z-[95] overflow-hidden select-none"
     >
       {version === "concept4" ? (
         <div
           ref={backdropRef}
-          className="absolute inset-0 bg-[#FFFFFF] text-[#0B1628] flex flex-col items-center justify-between px-6 py-8 sm:py-10 overflow-hidden"
+          className="absolute inset-0 text-[#0B1628] flex flex-col items-center justify-between px-6 py-8 sm:py-10 overflow-hidden"
+          style={{
+            background:
+              "linear-gradient(180deg, #E4E4E5 0%, #ECECEB 50%, #DCDCDC 100%)",
+          }}
         >
-          {/* FULLSCREEN 1080p Light-Mode White-Background Executive Handshake Video */}
+          {/* FULLSCREEN Seamless Light-Mode Executive Handshake (NO static poster flash; automatic iOS Low-Power-Mode Animated WebP fallback) */}
           <div
             ref={videoWrapRef}
-            className="pointer-events-none absolute inset-0 overflow-hidden bg-[#FFFFFF]"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
           >
-            <video
-              ref={handshakeVideoRef}
-              src={NIGHT_MEDIA.handshakeLoop}
-              poster={NIGHT_MEDIA.handshakePoster}
-              autoPlay
-              muted
-              playsInline
-              preload="auto"
-              onLoadedMetadata={(e) => {
-                e.currentTarget.playbackRate = 2.05;
-              }}
-              className="h-full w-full object-cover object-center scale-[1.03]"
-            />
+            {!useWebpFallback ? (
+              <video
+                ref={handshakeVideoRef}
+                src={NIGHT_MEDIA.handshakeLoop}
+                autoPlay
+                muted
+                playsInline
+                preload="auto"
+                className={`max-sm:w-[118%] max-sm:max-w-none max-sm:h-auto max-sm:aspect-video sm:h-full sm:w-full sm:object-cover object-center sm:scale-[1.03] max-sm:[mask-image:linear-gradient(180deg,transparent_0%,black_24%,black_76%,transparent_100%)] max-sm:[-webkit-mask-image:linear-gradient(180deg,transparent_0%,black_24%,black_76%,transparent_100%)] transition-opacity duration-300 ${
+                  videoVisible ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={NIGHT_MEDIA.handshakeAnimWebp}
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+                onLoad={() => setWebpVisible(true)}
+                className={`max-sm:w-[118%] max-sm:max-w-none max-sm:h-auto max-sm:aspect-video sm:h-full sm:w-full sm:object-cover object-center sm:scale-[1.03] max-sm:[mask-image:linear-gradient(180deg,transparent_0%,black_24%,black_76%,transparent_100%)] max-sm:[-webkit-mask-image:linear-gradient(180deg,transparent_0%,black_24%,black_76%,transparent_100%)] transition-opacity duration-300 ${
+                  webpVisible ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            )}
           </div>
 
-          {/* Top Crisp Dark Logo on Pure White Background */}
+          {/* Top Crisp Dark Logo on Seamless Studio White Background */}
           <div
             ref={headerRef}
             className="relative z-10 flex flex-col items-center text-center pt-1"

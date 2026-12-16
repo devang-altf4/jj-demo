@@ -100,7 +100,7 @@ export function SiteNav() {
             data-brand-logo-link="true"
             onClick={() => {
               setMenuOpen(false);
-              window.scrollTo({ top: 0, behavior: "instant" });
+              window.scrollTo(0, 0);
             }}
             className="pointer-events-auto focus-ring cursor-pointer text-left shrink-0"
             aria-label="J&J Equity Group — Home"
@@ -199,7 +199,7 @@ export function SiteNav() {
                 aria-current={pathname === "/" ? "page" : undefined}
                 onClick={() => {
                   setMenuOpen(false);
-                  window.scrollTo({ top: 0, behavior: "instant" });
+                  window.scrollTo(0, 0);
                 }}
                 className={`focus-ring flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] transition-colors ${
                   pathname === "/"

@@ -31,6 +31,7 @@ export const NIGHT_MEDIA = {
   rooftopStill: "/media/miami-day-rooftop.webp",
   nightZoomMp4: "/media/miami-night-zoom.mp4",
   handshakeLoop: "/media/day-handshake.mp4",
+  handshakeAnimWebp: "/media/day-handshake-anim.webp",
   handshakePoster: "/media/day-handshake-poster.webp",
 } as const;
 

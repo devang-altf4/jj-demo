@@ -100,8 +100,8 @@ export function NightLandingExperience() {
       return () => cancelAnimationFrame(id);
     }
 
-    // Always start cleanly at the top (night skyline) on fresh mount / return from sub-pages
-    window.scrollTo({ top: 0, behavior: "instant" });
+    // Always start cleanly at the top (skyline) on fresh mount / return from sub-pages (iOS Safari safe)
+    window.scrollTo(0, 0);
     targetProgressRef.current = 0;
     smoothedProgressRef.current = 0;
     let lastCueInteractive = true;
