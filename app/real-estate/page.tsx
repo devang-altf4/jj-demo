@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InstitutionalPageShell } from "@/components/institutional/InstitutionalPageShell";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Real Estate | J&J Equity Group",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Real Estate — Texas $0 Down Home Buyers",
   description:
     "Helping first-time home buyers in the state of Texas get approved with $0 down through J&J Equity Group.",
-};
+  path: "/real-estate",
+  keywords: ["Texas $0 down home buyer", "first-time home buyer approval Texas", "zero down Texas mortgage"],
+});
 
 const FOCUS_AREAS = [
   {

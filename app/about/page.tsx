@@ -6,12 +6,15 @@ import {
   FOUNDER,
   SENIOR_PARTNERS,
 } from "@/content/institutional";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About | J&J Equity Group",
+export const metadata: Metadata = buildPageMetadata({
+  title: "About",
   description:
-    "Who we are, our focus on Google Ads antitrust claims, Power 5 athlete NIL claims, Texas $0 down home buyers, Founder James Jones IV, and our Senior Partners.",
-};
+    "Who we are at J&J Equity Group — led by Founder James Jones IV and our Senior Partners, acquiring Google Ads antitrust claims ($5.3B+) and Power 5 athlete NIL claims ($530M+) worldwide, plus $0 down Texas home buyer approvals.",
+  path: "/about",
+  keywords: ["James Jones IV J&J Equity Group", "J&J Equity Group team", "Senior Partners"],
+});
 
 export default function AboutPage() {
   return (

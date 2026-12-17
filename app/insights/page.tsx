@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InstitutionalPageShell } from "@/components/institutional/InstitutionalPageShell";
 import { INSIGHTS_ARTICLES } from "@/content/institutional";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "News & Insights | J&J Equity Group",
+export const metadata: Metadata = buildPageMetadata({
+  title: "News & Insights",
   description:
-    "Briefings on Google Ads antitrust claims, Power 5 college athlete NIL claims, and Texas $0 down first-time home buyer approvals.",
-};
+    "Briefings from J&J Equity Group on Google Ads antitrust claims, Power 5 college athlete NIL claims, and Texas $0 down first-time home buyer approvals.",
+  path: "/insights",
+});
 
 export default function InsightsPage() {
   return (

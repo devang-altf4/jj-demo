@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InstitutionalPageShell } from "@/components/institutional/InstitutionalPageShell";
 import { ATHLETE_NIL_METRICS } from "@/content/institutional";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Athlete NIL Claims | J&J Equity Group",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Athlete NIL Claims",
   description:
-    "Over $530M in Power 5 college athlete NIL settlements purchased. Eligible athletes from the 2015–2016 through 2024–2025 seasons can get paid today instead of waiting 10–20 years.",
-};
+    "Over $530M in Power 5 college athlete NIL settlements purchased by J&J Equity Group. Eligible athletes from the 2015–2016 through 2024–2025 seasons can get paid today instead of waiting 10–20 years.",
+  path: "/portfolio",
+  keywords: ["House v NCAA NIL settlement", "Power 5 athlete NIL claim buyer", "sell NIL settlement"],
+});
 
 const ATHLETE_STEPS = [
   {

@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { InstitutionalPageShell } from "@/components/institutional/InstitutionalPageShell";
 import { ContactInquiryForm } from "@/components/institutional/ContactInquiryForm";
 import { FOUNDER } from "@/content/institutional";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contact | J&J Equity Group",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Contact",
   description:
-    "Contact J&J Equity Group via email or phone regarding Google Ads antitrust claims, Power 5 athlete NIL claims, or Texas $0 down home buyer approvals.",
-};
+    "Contact J&J Equity Group directly via email regarding Google Ads antitrust claims, Power 5 athlete NIL claims, or Texas $0 down first-time home buyer approvals.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

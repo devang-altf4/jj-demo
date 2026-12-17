@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InstitutionalPageShell } from "@/components/institutional/InstitutionalPageShell";
 import { GOOGLE_ADS_METRICS } from "@/content/institutional";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Google Ads Antitrust | J&J Equity Group",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Google Ads Antitrust",
   description:
     "Sell your Google Ads antitrust claim with J&J Equity Group. Over $5.3B in Google Ads antitrust claims purchased within the last 7 months, servicing businesses from any state or country.",
-};
+  path: "/settlements",
+  keywords: ["Google Ads antitrust settlement payout", "sell Google Ads claim", "Google ad tech antitrust claim buyer"],
+});
 
 const PROCESS_STAGES = [
   {

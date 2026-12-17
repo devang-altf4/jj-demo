@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InstitutionalPageShell } from "@/components/institutional/InstitutionalPageShell";
 import { FOUNDER } from "@/content/institutional";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Accessibility Statement | J&J Equity Group",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Accessibility Statement",
   description:
     "J&J Equity Group's commitment to digital accessibility, WCAG 2.1 Level AA conformance, assistive features, and direct contact for accessibility assistance.",
-};
+  path: "/accessibility",
+});
 
 const BUILT_IN_MEASURES = [
   {

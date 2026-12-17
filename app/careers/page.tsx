@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InstitutionalPageShell } from "@/components/institutional/InstitutionalPageShell";
 import { CAREER_OPENINGS, FOUNDER } from "@/content/institutional";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Careers | J&J Equity Group",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Careers",
   description:
     "Join J&J Equity Group across Google Ads antitrust claim acquisitions, Power 5 athlete NIL claims, and Texas first-time home buyer advisory.",
-};
+  path: "/careers",
+});
 
 export default function CareersPage() {
   return (
